@@ -22,6 +22,7 @@ export default function Header() {
           <NavLink to="/">
             Thông báo ({data.notifications.filter((n) => !n.readAt).length})
           </NavLink>
+          <NavLink to="/huong-dan">Hướng dẫn</NavLink>
           <NavLink to="/profile">Đổi mật khẩu</NavLink>
           <button
             disabled={busy}

@@ -20,6 +20,7 @@ import AchievementsPage from "./pages/AchievementsPage.jsx";
 import ClassroomPage from "./pages/ClassroomPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
+import GuidePage from "./pages/GuidePage.jsx";
 import { getAccessToken, subscribeAuth } from "./auth/authStorage.js";
 import { PortalProvider } from "./portal/PortalContext.jsx";
 
@@ -82,6 +83,7 @@ function App() {
               <Route path="/certificates" element={<CertificatesPage />} />
               <Route path="/achievements" element={<AchievementsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/huong-dan" element={<GuidePage />} />
             </Routes>
           </motion.div>
         </main>
