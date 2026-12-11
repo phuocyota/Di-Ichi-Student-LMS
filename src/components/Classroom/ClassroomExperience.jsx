@@ -1,7 +1,7 @@
 import { ClassroomWhiteboard } from './ClassroomWhiteboard.jsx';
 import { ClassroomLesson } from './ClassroomLesson.jsx';
 import './classroom.css';
-import { BookOpen, PenLine, Radio, MessageSquare } from 'lucide-react';
+import { BookOpen, PenLine, Radio, MessageSquare, Sparkles } from 'lucide-react';
 import { ClassroomStage } from './ClassroomStage.jsx';
 import { ClassroomPanels } from './ClassroomPanels.jsx';
 import { ConnectionBanner } from './ConnectionBanner.jsx';
@@ -19,8 +19,15 @@ import { Hand } from 'lucide-react';
 import { Track } from 'livekit-client';
 import { useClassroomSocket } from '../../hooks/useClassroomSocket.js';
 import ClassroomBoard from './ClassroomBoard.jsx';
+import { effectsEnabled } from '../../classroom-effects/capability.js';
+import { EffectsPanel } from '../../classroom-effects/EffectsPanel.jsx';
+import { useCameraEffects } from '../../classroom-effects/useCameraEffects.js';
+import { ToolsOverlay } from '../../classroom-tools/ToolsOverlay.jsx';
+import { BreakoutAudio } from '../../classroom-tools/BreakoutAudio.jsx';
+import { BreakoutBanner } from '../../classroom-tools/BreakoutBanner.jsx';
+import { useBreakoutSubscriptions } from '../../classroom-tools/useBreakoutSubscriptions.js';
 
-function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError }) {
+function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError, effectsPreferences }) {
   const [showLesson, setShowLesson] = useState(false);
   const [sidePanel, setSidePanel] = useState(null);
   const closePanel = useCallback(() => setSidePanel(null), []);
@@ -36,7 +43,7 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError }) {
     if (!active) setShowLesson(false);
   }, []);
   const onPermissionChanged = useCallback((next) => setPermissions(next), []);
-  const { socket, connected } = useClassroomSocket({
+  const { socket, connected, engagement, requestBreakoutHelp } = useClassroomSocket({
     scheduleId: joinData.scheduleId,
     identity: joinData.identity,
     onPermissionChanged,
@@ -50,6 +57,23 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError }) {
     ],
     { onlySubscribed: false },
   );
+
+  const { features, state, clock, broadcast, received, synchronizing } = engagement ?? {};
+  const breakout = features?.breakout === true ? state?.breakout : null;
+  const { group, canReceive } = useBreakoutSubscriptions(room, breakout, joinData.identity, joinData.hostIdentity);
+  // Chỉ hiển thị media từ xa sau khi biết chính sách chia nhóm hiện hành.
+  const waitingForMediaPolicy = received === false || (features?.breakout === true && synchronizing);
+  const canShowMedia = (identity) => waitingForMediaPolicy ? identity === joinData.identity : canReceive(identity);
+  const visibleTracks = waitingForMediaPolicy || breakout ? tracks.filter(({ participant }) => canShowMedia(participant.identity)) : tracks;
+  const visibleParticipants = waitingForMediaPolicy || breakout ? participants.filter(({ identity }) => canShowMedia(identity)) : participants;
+  const helpSent = group && breakout.helpRequests.some(({ roomId, userId }) =>
+    roomId === group.id && `user-${userId}` === joinData.identity,
+  );
+  const faceDenied = state?.settings?.studentEffectsAllowed === false;
+  const faceAllowed = Boolean(received && !synchronizing && !faceDenied);
+  const [showEffects, setShowEffects] = useState(false);
+  const camera = room.localParticipant.getTrackPublication?.(Track.Source.Camera);
+  const effects = useCameraEffects({ preferences: effectsPreferences, track: camera?.videoTrack, faceAllowed, faceDenied });
 
   useEffect(() => {
     if (!permissions.canUseMic)
@@ -93,7 +117,7 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError }) {
               {joinData.className || joinData.displayName}
             </h1>
             <p className="text-xs font-semibold text-slate-400">
-              {participants.length} người tham gia ·{' '}
+              {visibleParticipants.length} người tham gia ·{' '}
               <span
                 className={
                   connected ? 'live-status' : 'live-status live-status--waiting'
@@ -111,6 +135,9 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError }) {
             )}
           </div>
         </header>
+        {features?.tools === true && <ToolsOverlay activity={state?.activity} clock={clock} />}
+        {breakout && <BreakoutBanner breakout={breakout} group={group} clock={clock}
+          connected={connected && !synchronizing} broadcast={broadcast} helpSent={helpSent} onHelp={requestBreakoutHelp} />}
         <div className="live-room-content flex min-h-0 flex-1">
           <main className="live-main flex min-w-0 flex-1 flex-col">
             <div
@@ -137,13 +164,13 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError }) {
                   <p className="live-camera-heading">Người tham gia</p>
                 )}
                 <ClassroomStage
-                  tracks={tracks}
+                  tracks={visibleTracks}
                   hostIdentity={joinData.hostIdentity}
                   compact={showLesson}
                 />
               </div>
             </div>
-            <RoomAudioRenderer />
+            {!waitingForMediaPolicy && (breakout ? <BreakoutAudio canReceive={canReceive} /> : <RoomAudioRenderer />)}
             <StartAudio label="Bật âm thanh" />
             <ClassroomWhiteboard open={boardOpen} onClose={closeBoard}>
               <ClassroomBoard
@@ -167,6 +194,9 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError }) {
           </div>
         </div>
         <footer className="live-controls" aria-label="Điều khiển lớp học">
+          {showEffects && permissions.canUseCamera && <div id="live-camera-effects" className="live-inroom-effects">
+            <EffectsPanel preferences={effectsPreferences} effects={effects} faceAllowed={faceAllowed} />
+          </div>}
           <div className="live-toolbar-actions">
             <div className="live-media-controls">
               {' '}
@@ -184,6 +214,9 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError }) {
               />
             </div>
             <div className="live-meeting-tools" aria-label="Công cụ lớp học">
+              {effectsEnabled && effectsPreferences && permissions.canUseCamera && <button type="button"
+                className="live-tool-button" aria-expanded={showEffects} aria-controls="live-camera-effects"
+                onClick={() => setShowEffects((open) => !open)}><Sparkles size={18} aria-hidden="true" /> Hiệu ứng</button>}
               <button
                 type="button"
                 className="live-tool-button"

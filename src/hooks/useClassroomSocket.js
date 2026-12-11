@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRealtimeSocket } from "../services/realtime.js";
 import { disposeRealtimeSocket } from "../services/socketSession.js";
+import { useLiveState } from "../classroom-tools/useLiveState.js";
 import { subscribeSocket } from "../services/socketSubscription.js";
 export function useClassroomSocket({
   scheduleId,
@@ -10,6 +11,8 @@ export function useClassroomSocket({
 }) {
   const [socket, setSocket] = useState(null),
     [connected, setConnected] = useState(false);
+  const { snapshot: engagement, bind } = useLiveState();
+  const liveState = useRef(null);
   const latest = useRef(onPermissionChanged);
   const ended = useRef(onEnded);
   useEffect(() => {
@@ -19,8 +22,11 @@ export function useClassroomSocket({
   useEffect(() => {
     if (!scheduleId) return;
     const client = createRealtimeSocket("classroom");
+    const live = bind(client, scheduleId);
+    liveState.current = live;
     setSocket(client);
     const unavailable = () => {
+      live.unavailable();
       client.classroomReady = false;
       setConnected(false);
     };
@@ -30,7 +36,9 @@ export function useClassroomSocket({
       statusEvent: "classroom:transport-status",
       accept: (result) => result?.scheduleId === scheduleId,
       onUnavailable: unavailable,
+      handleException: live.exception,
       onReady: (result) => {
+        live.joined(result);
         client.classroomReady = true;
         setConnected(true);
         if (result.permissions) latest.current?.(result.permissions);
@@ -41,6 +49,7 @@ export function useClassroomSocket({
       if (event?.scheduleId === scheduleId) {
         stop();
         unavailable();
+        live.clear();
         ended.current?.();
       }
     });
@@ -50,10 +59,15 @@ export function useClassroomSocket({
     });
     return () => {
       stop();
+      live.dispose();
+      liveState.current = null;
       disposeRealtimeSocket(client);
       setSocket(null);
       setConnected(false);
     };
-  }, [identity, scheduleId]);
-  return { socket, connected };
+  }, [bind, identity, scheduleId]);
+  return {
+    socket, connected, engagement,
+    requestBreakoutHelp: () => liveState.current?.help() ?? Promise.resolve('Mất kết nối lớp học. Vui lòng thử lại.'),
+  };
 }

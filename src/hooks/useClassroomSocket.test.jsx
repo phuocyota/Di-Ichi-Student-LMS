@@ -91,11 +91,18 @@ it('forwards classroom:ended only for the selected schedule and stops readiness'
   const ended = vi.fn();
   const { result } = renderHook(() => useClassroomSocket({ scheduleId: 's1', onEnded: ended }));
   act(() => handlers.connect());
-  act(() => acknowledge(null, { scheduleId: 's1' }));
+  act(() => acknowledge(null, {
+    scheduleId: 's1',
+    features: { tools: true, breakout: false },
+    liveState: { scheduleId: 's1', version: 2, activity: { kind: 'dice', values: [4] } },
+  }));
   expect(result.current.connected).toBe(true);
+  expect(result.current.engagement.features.tools).toBe(true);
+  expect(result.current.engagement.state.activity.values).toEqual([4]);
   act(() => handlers['classroom:ended']({ scheduleId: 'other' }));
   expect(ended).not.toHaveBeenCalled();
   act(() => handlers['classroom:ended']({ scheduleId: 's1' }));
   expect(ended).toHaveBeenCalledOnce();
   expect(result.current.connected).toBe(false);
+  expect(result.current.engagement.state).toBeNull();
 });

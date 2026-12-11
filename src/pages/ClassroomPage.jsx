@@ -7,6 +7,7 @@ import { useOnlineScheduleWatcher } from '../hooks/useOnlineScheduleWatcher.js';
 import { getOnlineSession } from '../services/classroomApi.js';
 import { PreJoinPanel } from '../components/Classroom/PreJoinPanel.jsx';
 import { SessionEndedScreen } from '../components/Classroom/SessionEndedScreen.jsx';
+import { useEffectsPreferences } from '../classroom-effects/useCameraEffects.js';
 import ClassroomExperience from '../components/Classroom/ClassroomExperience.jsx';
 
 const roomOptions = { adaptiveStream: true, dynacast: true, videoCaptureDefaults: { resolution: VideoPresets.h360.resolution }, publishDefaults: { simulcast: true, screenShareEncoding: { maxBitrate: 3000000, maxFramerate: 15 } } };
@@ -15,6 +16,7 @@ export default function ClassroomPage() {
   const [mediaError, setMediaError] = useState('');
   const navigate = useNavigate();
   const flow = useClassroomSession(scheduleId);
+  const effectsPreferences = useEffectsPreferences();
   const back = () => { flow.finish('left'); navigate('/online'); };
   const removed = flow.state === 'removed';
   const [readmitted, setReadmitted] = useState(false);
@@ -38,13 +40,13 @@ export default function ClassroomPage() {
       video={choices.videoEnabled && data.permissions?.canUseCamera !== false ? { deviceId: choices.videoDeviceId } : false}
       onDisconnected={flow.disconnect} onError={() => setMediaError('Không thể kết nối lớp học. Vui lòng thử lại.')} className="live-room-shell">
       {mediaError && <p role="alert" className="bg-amber-100 p-3 text-amber-950">{mediaError}</p>}
-      <ClassroomExperience joinData={data} onLeave={back} onEnded={() => flow.finish('ended')} onDeviceError={() => setMediaError('Không truy cập được thiết bị. Bạn vẫn có thể vào lớp chỉ nghe.')} />
+      <ClassroomExperience joinData={data} effectsPreferences={effectsPreferences} onLeave={back} onEnded={() => flow.finish('ended')} onDeviceError={() => setMediaError('Không truy cập được thiết bị. Bạn vẫn có thể vào lớp chỉ nghe.')} />
     </LiveKitRoom>;
   }
   return <div className="min-h-screen bg-slate-950 text-white">
     {flow.error && <div role="alert" className="p-5 text-center"><p>{flow.error}</p><button type="button" onClick={flow.retry}>Thử lại</button></div>}
     {flow.state === 'detail' && !flow.error && <p className="p-8 text-center">Đang tải thông tin lớp học…</p>}
-    {flow.state === 'prejoin' && <PreJoinPanel onSubmit={flow.enter} busy={flow.busy} displayName={flow.detail?.className} />}
+    {flow.state === 'prejoin' && <PreJoinPanel effectsPreferences={effectsPreferences} onSubmit={flow.enter} busy={flow.busy} displayName={flow.detail?.className} />}
     <button type="button" onClick={back} className="m-5">Quay lại danh sách lớp</button>
   </div>;
 }

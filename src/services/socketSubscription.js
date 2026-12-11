@@ -9,6 +9,7 @@ export function subscribeSocket(
     onReady,
     onUnavailable,
     onRejected = () => {},
+    handleException,
     statusEvent,
     isReady = (result) => result.realtimeReady !== false,
   },
@@ -50,7 +51,8 @@ export function subscribeSocket(
     connect: watch,
     disconnect: reset,
     connect_error: reset,
-    exception: () => {
+    exception: (error) => {
+      if (handleException?.(error)) return;
       reset();
       retry();
     },
