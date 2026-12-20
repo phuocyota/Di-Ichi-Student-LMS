@@ -1,7 +1,4 @@
-echo "pull code"
+#!/usr/bin/env bash
+set -euo pipefail
 git pull
-
-echo "install dependencies"
 npm run build
-
-sudo systemctl reload nginx
