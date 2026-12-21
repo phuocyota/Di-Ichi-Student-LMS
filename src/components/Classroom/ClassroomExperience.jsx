@@ -166,6 +166,10 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError, effect
                 <ClassroomStage
                   tracks={visibleTracks}
                   hostIdentity={joinData.hostIdentity}
+                  socket={socket}
+                  scheduleId={joinData.scheduleId}
+                  connected={connected}
+                  canWrite={Boolean(permissions.canWriteBoard)}
                   compact={showLesson}
                 />
               </div>

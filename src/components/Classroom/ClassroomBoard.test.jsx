@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
 import React from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -108,4 +109,34 @@ it('học sinh không có quyền vẫn xem, phóng to và thấy hướng dẫn
   expect(screen.getByRole('status')).toHaveTextContent('Giáo viên chưa cấp quyền viết bảng.')
   fireEvent.click(screen.getByRole('button', { name: 'Phóng to' }))
   expect(viewBox()).toBe('100 50 800 400')
+})
+
+it('không cho học sinh điều khiển bảng xoá nét nhưng nhận tẩy và xoá từ giáo viên', () => {
+  const socket = makeSocket()
+  render(<ClassroomBoard socket={socket} scheduleId={scheduleId} permissions={writer} />)
+  expect(screen.queryByRole('button', { name: /Tẩy|Hoàn tác|Xoá|Xóa/i })).toBeNull()
+  const svg = screen.getByLabelText('Bảng trắng')
+  const points = [{ x: 1, y: 2 }, { x: 3, y: 4 }]
+  act(() => socket.handlers['board:snapshot']({ scheduleId, data: [{ id: 'a', points }, { id: 'b', points }] }))
+  act(() => socket.handlers['board:erase']({ scheduleId, data: { ids: ['a'] } }))
+  expect(svg.querySelectorAll('polyline')).toHaveLength(1)
+  act(() => socket.handlers['board:clear']({ scheduleId }))
+  expect(svg.querySelectorAll('polyline')).toHaveLength(0)
+})
+
+it('huỷ nét và ảnh đang xử lý khi bị thu hồi quyền viết', async () => {
+  const socket = makeSocket()
+  const view = render(<ClassroomBoard socket={socket} scheduleId={scheduleId} permissions={writer} />)
+  const svg = screen.getByLabelText('Bảng trắng')
+  svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 500 })
+  fireEvent.pointerDown(svg, { clientX: 10, clientY: 20 })
+  fireEvent.pointerMove(svg, { clientX: 30, clientY: 40 })
+  let resolve
+  prepareBoardImage.mockReturnValueOnce(new Promise(done => { resolve = done }))
+  paste(new File(['x'], 'a.png', { type: 'image/png' }))
+  view.rerender(<ClassroomBoard socket={socket} scheduleId={scheduleId} permissions={{ canControlBoard: true }} />)
+  fireEvent.pointerUp(svg)
+  await act(async () => resolve({ src: 'data:image/jpeg;base64,AAAA', width: 400, height: 200 }))
+  expect(socket.emit).not.toHaveBeenCalledWith('board:draw', expect.anything())
+  expect(svg.querySelector('polyline, image')).toBeNull()
 })

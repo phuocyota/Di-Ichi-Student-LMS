@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Eraser, Hand, ImagePlus, Maximize, PenLine, ZoomIn, ZoomOut } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Hand, ImagePlus, Maximize, PenLine, ZoomIn, ZoomOut } from 'lucide-react'
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -17,15 +17,17 @@ import {
   viewBoxOf,
   zoomView,
 } from './boardImage.js'
+import { isEditable } from './drawing/geometry.js'
+import { useStrokeCanvas } from './drawing/useStrokeCanvas.js'
 
 const newId = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`
 const round = (value) => Math.round(value * 10) / 10
-const isEditable = (node) =>
-  node instanceof HTMLElement && (node.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(node.tagName))
 
 function ClassroomBoard({ socket, scheduleId, permissions }) {
   const [strokes, setStrokes] = useState([])
-  const [drawing, setDrawing] = useState(null)
+  const draft = useRef(null)
+  const redraw = useStrokeCanvas()
+  const writeAccess = useRef(false)
   const [view, setView] = useState(INITIAL_VIEW)
   const [tool, setTool] = useState('pen')
   const [notice, setNotice] = useState('')
@@ -42,21 +44,38 @@ function ClassroomBoard({ socket, scheduleId, permissions }) {
   const canControl = Boolean(permissions?.canControlBoard)
   const activeTool = canWrite ? tool : 'pan'
 
+  useLayoutEffect(() => {
+    writeAccess.current = canWrite
+    if (!canWrite) draft.current = null
+    return () => { writeAccess.current = false }
+  }, [canWrite])
+
   useEffect(() => {
     if (!socket) return undefined
     const receiveStroke = (event) => event.scheduleId === scheduleId && event.data?.id
       && setStrokes((current) => [...current.filter(item => item.id !== event.data.id), event.data])
-    const clearBoard = (event) => event.scheduleId === scheduleId && setStrokes([])
+    const receiveErase = (event) => {
+      if (event.scheduleId !== scheduleId || !Array.isArray(event.data?.ids)) return
+      const ids = new Set(event.data.ids)
+      setStrokes(current => current.filter(item => !ids.has(item.id)))
+    }
+    const clearBoard = (event) => {
+      if (event.scheduleId !== scheduleId) return
+      draft.current = null
+      setStrokes([])
+    }
     const sendSnapshot = (event) => event.scheduleId === scheduleId && canControl
       && socket.emit('board:snapshot', { scheduleId, data: strokesRef.current })
     const receiveSnapshot = (event) => event.scheduleId === scheduleId && Array.isArray(event.data)
       && setStrokes(event.data)
+    socket.on('board:erase', receiveErase)
     socket.on('board:draw', receiveStroke)
     socket.on('board:clear', clearBoard)
     socket.on('board:snapshot-request', sendSnapshot)
     socket.on('board:snapshot', receiveSnapshot)
     if (socket.classroomReady) socket.emit('board:snapshot-request', { scheduleId })
     return () => {
+      socket.off('board:erase', receiveErase)
       socket.off('board:draw', receiveStroke)
       socket.off('board:clear', clearBoard)
       socket.off('board:snapshot-request', sendSnapshot)
@@ -81,7 +100,8 @@ function ClassroomBoard({ socket, scheduleId, permissions }) {
     }
     if (!canWrite || !ready()) return
     event.currentTarget.setPointerCapture?.(event.pointerId)
-    setDrawing({ id: newId(), color: '#F97316', width: 4, points: [point(event)] })
+    draft.current = { id: newId(), color: '#F97316', width: 4, points: [point(event)] }
+    redraw()
   }
   const move = (event) => {
     const pan = panning.current
@@ -89,25 +109,23 @@ function ClassroomBoard({ socket, scheduleId, permissions }) {
       setView(panView(pan.view, (event.clientX - pan.x) * pan.scale, (event.clientY - pan.y) * pan.scale))
       return
     }
-    if (drawing) setDrawing({ ...drawing, points: [...drawing.points, point(event)] })
+    if (canWrite && draft.current) {
+      draft.current.points.push(point(event))
+      redraw()
+    }
   }
   const finish = () => {
     if (panning.current) {
       panning.current = null
       return
     }
-    if (!drawing) return
-    if (!ready()) { setDrawing(null); return }
-    if (drawing.points.length > 1) {
+    const drawing = draft.current
+    draft.current = null
+    redraw()
+    if (canWrite && ready() && drawing?.points.length > 1) {
       setStrokes((current) => [...current, drawing])
-      socket?.emit('board:draw', { scheduleId, data: drawing })
+      socket.emit('board:draw', { scheduleId, data: drawing })
     }
-    setDrawing(null)
-  }
-  const clear = () => {
-    if (!canControl || !ready()) return
-    setStrokes([])
-    socket?.emit('board:clear', { scheduleId })
   }
   const zoomBy = (factor) => setView((current) => zoomView(current, current.zoom * factor))
 
@@ -133,9 +151,10 @@ function ClassroomBoard({ socket, scheduleId, permissions }) {
     setNotice('')
     try {
       const prepared = await prepareBoardImage(file)
+      if (!writeAccess.current || !socket.connected || !socket.classroomReady) return
       const item = { id: newId(), ...placeImage(prepared, viewBoxOf(viewRef.current)) }
       if (boardSize([...strokesRef.current, item]) > MAX_BOARD_CHARS) {
-        setNotice('Bảng đã đầy dung lượng ảnh. Hãy xóa bảng trước khi chèn thêm.')
+        setNotice('Bảng đã đầy dung lượng ảnh. Hãy nhờ giáo viên xóa bảng trước khi chèn thêm.')
         return
       }
       setStrokes((current) => [...current, item])
@@ -162,6 +181,7 @@ function ClassroomBoard({ socket, scheduleId, permissions }) {
   }, [insertImage])
 
   const box = viewBoxOf(view)
+  const drawing = canWrite && draft.current
   const items = drawing ? [...strokes, drawing] : strokes
   const toolClass = (active) => `flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-black ${active ? 'bg-orange-500 text-white' : 'bg-slate-100'}`
   return (
@@ -204,11 +224,6 @@ function ClassroomBoard({ socket, scheduleId, permissions }) {
                 }}
               />
             </>
-          )}
-          {canControl && (
-            <button type="button" onClick={clear} className={toolClass(false)}>
-              <Eraser className="h-4 w-4" aria-hidden="true" /> Xóa bảng
-            </button>
           )}
         </div>
       </div>
