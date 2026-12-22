@@ -180,7 +180,9 @@ export function PortalProvider({ children }) {
         )}
         {notice && <div className="portal-notice">{notice}</div>}
       </div>
-      {data ? (
+      {data &&
+      PORTAL_SECTIONS.every((section) => Array.isArray(data[section])) &&
+      Array.isArray(data.classDocuments) ? (
         <div onClickCapture={preventBusyNavigation}>{children}</div>
       ) : (
         !error && (
