@@ -3,9 +3,9 @@ function PageShell({ title, subtitle, children }) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm font-black uppercase text-[#F97316]">LMS Học sinh</p>
-        <h2 className="mt-1 text-3xl font-black text-slate-900 sm:text-4xl">{title}</h2>
-        <p className="mt-2 text-base font-semibold text-slate-500 sm:text-lg">{subtitle}</p>
+        <p className="text-xs font-semibold tracking-wider uppercase text-brand-accent">LMS Học sinh</p>
+        <h2 className="mt-1 text-2xl font-bold text-brand-ink sm:text-[28px]">{title}</h2>
+        <p className="mt-2 text-base text-slate-600">{subtitle}</p>
       </div>
       {children}
     </div>

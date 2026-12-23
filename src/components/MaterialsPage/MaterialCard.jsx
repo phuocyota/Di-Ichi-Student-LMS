@@ -6,9 +6,9 @@ function MaterialCard({ item, selected, onSelect }) {
   const Icon = iconMap[item.icon];
 
   return (
-    <Card className={`ring-2 transition ${selected ? 'ring-[#F97316]' : 'ring-transparent'}`}>
+    <Card className={`ring-2 transition ${selected ? 'ring-brand' : 'ring-transparent'}`}>
       <button type="button" onClick={onSelect} className="flex w-full items-start gap-4 text-left">
-        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-3xl bg-orange-50">
+        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-3xl bg-brand-soft">
           <Icon className={`h-8 w-8 ${item.color}`} />
         </div>
         <div className="min-w-0 flex-1">
@@ -19,16 +19,16 @@ function MaterialCard({ item, selected, onSelect }) {
               {item.updatedAt}
             </span>
           </div>
-          <h3 className="mt-2 text-xl font-black text-slate-900">{item.title}</h3>
+          <h3 className="mt-2 text-xl font-black text-brand-ink">{item.title}</h3>
           <p className="mt-1 font-bold text-slate-500">{item.course}</p>
         </div>
-        <ChevronRight className={`mt-2 h-5 w-5 shrink-0 ${selected ? 'text-[#F97316]' : 'text-slate-300'}`} />
+        <ChevronRight className={`mt-2 h-5 w-5 shrink-0 ${selected ? 'text-brand-accent' : 'text-slate-300'}`} />
       </button>
       <div className="mt-4 flex gap-2">
-        <button type="button" onClick={onSelect} className="flex-1 rounded-3xl bg-orange-50 py-3 font-black text-[#F97316]">
+        <button type="button" onClick={onSelect} className="flex-1 rounded-3xl brand-secondary py-3 font-black">
           Xem preview
         </button>
-        <a href={item.downloadUrl} download={item.fileName} className="grid h-12 w-12 place-items-center rounded-3xl bg-[#F97316] text-white shadow-md shadow-orange-200" aria-label="Tải tài liệu">
+        <a href={item.downloadUrl} download={item.fileName} className="grid h-12 w-12 place-items-center rounded-3xl brand-primary shadow-md shadow-brand/15" aria-label="Tải tài liệu">
           <Download className="h-5 w-5" />
         </a>
       </div>

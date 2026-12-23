@@ -14,7 +14,7 @@ function QuizDetail({ quiz }) {
 
   return (
     <div className="space-y-6">
-      <Link to="/quiz" className="inline-flex items-center gap-2 rounded-3xl bg-white px-4 py-3 text-sm font-black text-slate-600 shadow-md shadow-orange-100 transition hover:-translate-y-1 hover:text-[#F97316]">
+      <Link to="/quiz" className="inline-flex items-center gap-2 rounded-3xl bg-white px-4 py-3 text-sm font-black text-slate-600 shadow-md shadow-brand/15 transition hover:-translate-y-1 hover:text-brand-accent">
         <ArrowLeft className="h-4 w-4" />
         Quay lại danh sách quiz
       </Link>
@@ -25,14 +25,14 @@ function QuizDetail({ quiz }) {
             Đã nộp bài thành công. Điểm của em: {submittedScore}/10
           </div>
         ) : null}
-        <Card className="bg-gradient-to-br from-white to-blue-50">
+        <Card className="bg-gradient-to-br from-white to-brand-soft">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-sm font-black uppercase text-[#F97316]">{quiz.skill}</p>
-              <h2 className="mt-2 text-3xl font-black leading-tight text-slate-900 sm:text-5xl">{quiz.title}</h2>
+              <p className="text-sm font-black uppercase text-brand-accent">{quiz.skill}</p>
+              <h2 className="mt-2 text-3xl font-black leading-tight text-brand-ink sm:text-5xl">{quiz.title}</h2>
               <p className="mt-4 max-w-2xl text-base font-semibold leading-7 text-slate-600">{quiz.description}</p>
             </div>
-            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl bg-[#2563EB] text-white shadow-lg shadow-blue-200">
+            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl bg-brand text-brand-ink shadow-lg shadow-brand/15">
               <BadgeCheck className="h-11 w-11" />
             </div>
           </div>
@@ -51,11 +51,11 @@ function QuizDetail({ quiz }) {
           </div>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link to={`/quiz/${quiz.id}/take`} className="inline-flex flex-1 items-center justify-center gap-2 rounded-3xl bg-[#2563EB] px-6 py-4 font-black text-white shadow-lg shadow-blue-200 transition hover:-translate-y-1">
+            <Link to={`/quiz/${quiz.id}/take`} className="inline-flex flex-1 items-center justify-center gap-2 rounded-3xl brand-primary px-6 py-4 font-black shadow-lg shadow-brand/15 transition hover:-translate-y-1">
               Bắt đầu làm quiz
               <PlayCircle className="h-5 w-5" />
             </Link>
-            <Link to={`/quiz/${quiz.id}/take`} className="inline-flex items-center justify-center gap-2 rounded-3xl bg-white px-6 py-4 font-black text-[#2563EB] shadow-md transition hover:-translate-y-1">
+            <Link to={`/quiz/${quiz.id}/take`} className="inline-flex items-center justify-center gap-2 rounded-3xl brand-secondary px-6 py-4 font-black shadow-md transition hover:-translate-y-1">
               Làm lại
               <RotateCcw className="h-5 w-5" />
             </Link>
@@ -66,7 +66,7 @@ function QuizDetail({ quiz }) {
           <SectionTitle icon={ListChecks} title="Quy định làm bài" />
           <div className="mt-5 space-y-3">
             {quiz.rules.map((rule) => (
-              <div key={rule} className="flex gap-3 rounded-3xl bg-blue-50 p-4 font-bold text-slate-600">
+              <div key={rule} className="flex gap-3 rounded-3xl bg-brand-soft p-4 font-bold text-slate-600">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#22C55E]" />
                 <span>{rule}</span>
               </div>
@@ -80,7 +80,7 @@ function QuizDetail({ quiz }) {
           <SectionTitle icon={Target} title="Nội dung ôn tập" />
           <div className="mt-5 flex flex-wrap gap-3">
             {quiz.topics.map((topic) => (
-              <span key={topic} className="rounded-3xl bg-orange-50 px-4 py-3 font-black text-[#F97316]">
+              <span key={topic} className="rounded-3xl bg-brand-soft px-4 py-3 font-black text-brand-accent">
                 {topic}
               </span>
             ))}
@@ -95,7 +95,7 @@ function QuizDetail({ quiz }) {
             ) : history.map((attempt) => (
               <div key={`${attempt.date}-${attempt.score}-${attempt.status}`} className="flex items-center justify-between gap-4 rounded-3xl bg-slate-50 p-4">
                 <div>
-                  <p className="font-black text-slate-900">{attempt.date}</p>
+                  <p className="font-black text-brand-ink">{attempt.date}</p>
                   <p className="text-sm font-bold text-slate-500">
                     {attempt.status}{attempt.correct !== undefined ? ` - Đúng ${attempt.correct}/${attempt.total}` : ''}
                   </p>
@@ -111,13 +111,13 @@ function QuizDetail({ quiz }) {
         <SectionTitle icon={Clock3} title="Câu hỏi mẫu" />
         <div className="mt-5 grid gap-4 md:grid-cols-3">
           {quiz.questionPreview.map((question, index) => (
-            <div key={question.prompt} className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-orange-100">
+            <div key={question.prompt} className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-brand-border">
               <div className="flex items-center justify-between gap-3">
-                <span className="grid h-9 w-9 place-items-center rounded-3xl bg-orange-50 font-black text-[#F97316]">{index + 1}</span>
-                <span className="rounded-3xl bg-blue-50 px-3 py-1 text-sm font-black text-[#2563EB]">{question.points}đ</span>
+                <span className="grid h-9 w-9 place-items-center rounded-3xl bg-brand-soft font-black text-brand-accent">{index + 1}</span>
+                <span className="rounded-3xl bg-brand-soft px-3 py-1 text-sm font-black text-brand-accent">{question.points}đ</span>
               </div>
               <p className="mt-4 text-sm font-black uppercase text-slate-400">{question.type}</p>
-              <h3 className="mt-1 font-black text-slate-900">{question.prompt}</h3>
+              <h3 className="mt-1 font-black text-brand-ink">{question.prompt}</h3>
             </div>
           ))}
         </div>
@@ -155,9 +155,9 @@ function formatScore(score) {
 function InfoPill({ icon: Icon, label, value }) {
   return (
     <div className="rounded-3xl bg-white p-4 shadow-sm">
-      <Icon className="h-6 w-6 text-[#2563EB]" />
+      <Icon className="h-6 w-6 text-brand-accent" />
       <p className="mt-3 text-xs font-black uppercase text-slate-400">{label}</p>
-      <p className="mt-1 font-black text-slate-900">{value}</p>
+      <p className="mt-1 font-black text-brand-ink">{value}</p>
     </div>
   );
 }

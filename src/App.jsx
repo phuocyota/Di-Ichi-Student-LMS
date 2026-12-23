@@ -2,7 +2,6 @@ import LessonHomeworkPage from "./portal/homework/LessonHomeworkPage.jsx";
 import React, { useSyncExternalStore } from "react";
 import LessonLibrary from "./library/LessonLibrary.jsx";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
 import Header from "./components/layout/Header.jsx";
 import BottomNavigation from "./components/layout/BottomNavigation.jsx";
 import HomePage from "./pages/HomePage.jsx";
@@ -44,52 +43,53 @@ function App() {
     );
   }
 
+  const player =
+    /^\/(lessons\/plans\/[^/]+|elearning\/[^/]+|homework\/[^/]+\/lesson)\/?$/.test(
+      location.pathname,
+    );
   return (
-    <PortalProvider key={accessToken}>
-      <div className="min-h-screen pb-24 text-slate-800">
-        <Header />
-        <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-5 sm:px-6 lg:px-8">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-          >
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/courses" element={<CoursesPage />} />
-              <Route path="/courses/:courseId" element={<CoursesPage />} />
-              <Route path="/lessons" element={<LessonsPage />} />
-              <Route
-                path="/lessons/plans/:planId"
-                element={<ClassLessonPlanPage />}
-              />
-              <Route
-                path="/elearning/:courseId"
-                element={<ElearningLesson />}
-              />
-              <Route path="/lesson-library" element={<LessonLibrary />} />
-              <Route path="/homework" element={<HomeworkPage />} />
-              <Route
-                path="/homework/:homeworkId/lesson"
-                element={<LessonHomeworkPage />}
-              />
-              <Route path="/quiz" element={<QuizPage />} />
-              <Route path="/quiz/:quizId" element={<QuizPage />} />
-              <Route path="/quiz/:quizId/take" element={<QuizPage />} />
-              <Route path="/online" element={<OnlinePage />} />
-              <Route path="/materials" element={<MaterialsPage />} />
-              <Route path="/progress" element={<ProgressPage />} />
-              <Route path="/certificates" element={<CertificatesPage />} />
-              <Route path="/achievements" element={<AchievementsPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/huong-dan" element={<GuidePage />} />
-            </Routes>
-          </motion.div>
-        </main>
-        <BottomNavigation />
-      </div>
-    </PortalProvider>
+    <div className={player ? "" : "student-shell"}>
+      <PortalProvider key={accessToken}>
+        <div className="text-copy">
+          {!player && <Header />}
+          <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-5 sm:px-6 lg:px-8">
+            <div key={location.pathname}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/courses" element={<CoursesPage />} />
+                <Route path="/courses/:courseId" element={<CoursesPage />} />
+                <Route path="/lessons" element={<LessonsPage />} />
+                <Route
+                  path="/lessons/plans/:planId"
+                  element={<ClassLessonPlanPage />}
+                />
+                <Route
+                  path="/elearning/:courseId"
+                  element={<ElearningLesson />}
+                />
+                <Route path="/lesson-library" element={<LessonLibrary />} />
+                <Route path="/homework" element={<HomeworkPage />} />
+                <Route
+                  path="/homework/:homeworkId/lesson"
+                  element={<LessonHomeworkPage />}
+                />
+                <Route path="/quiz" element={<QuizPage />} />
+                <Route path="/quiz/:quizId" element={<QuizPage />} />
+                <Route path="/quiz/:quizId/take" element={<QuizPage />} />
+                <Route path="/online" element={<OnlinePage />} />
+                <Route path="/materials" element={<MaterialsPage />} />
+                <Route path="/progress" element={<ProgressPage />} />
+                <Route path="/certificates" element={<CertificatesPage />} />
+                <Route path="/achievements" element={<AchievementsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/huong-dan" element={<GuidePage />} />
+              </Routes>
+            </div>
+          </main>
+          {!player && <BottomNavigation />}
+        </div>
+      </PortalProvider>
+    </div>
   );
 }
 

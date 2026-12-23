@@ -1,15 +1,5 @@
-import { motion } from 'framer-motion';
-
 function Card({ children, className = '' }) {
-  return (
-    <motion.section
-      whileHover={{ y: -4 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-      className={`rounded-3xl bg-white p-5 shadow-lg shadow-orange-100 ${className}`}
-    >
-      {children}
-    </motion.section>
-  );
+  return <section className={`surface-card p-6 ${className}`}>{children}</section>;
 }
 
 export default Card;

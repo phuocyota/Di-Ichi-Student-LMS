@@ -18,10 +18,10 @@ function AchievementHighlights() {
       </div>
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         {recentAchievements.map((item) => (
-          <div key={item.title} className="rounded-3xl bg-orange-50 p-4">
-            <h3 className="font-black text-slate-900">{item.title}</h3>
+          <div key={item.title} className="rounded-3xl bg-brand-soft p-4">
+            <h3 className="font-black text-brand-ink">{item.title}</h3>
             <p className="mt-1 text-sm font-bold leading-6 text-slate-500">{item.description}</p>
-            <p className="mt-2 font-black text-[#F97316]">+{item.xp} XP</p>
+            <p className="mt-2 font-black text-brand-accent">+{item.xp} XP</p>
           </div>
         ))}
       </div>
@@ -32,7 +32,7 @@ function AchievementHighlights() {
 function Highlight({ label, value }) {
   return (
     <div className="rounded-3xl bg-slate-50 p-4 text-center">
-      <p className="text-3xl font-black text-slate-900">{value}</p>
+      <p className="text-3xl font-black text-brand-ink">{value}</p>
       <p className="mt-1 text-sm font-black uppercase text-slate-400">{label}</p>
     </div>
   );

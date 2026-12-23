@@ -12,7 +12,7 @@ function TaskCard({ item, selected, onSelect }) {
 
   return (
     <button type="button" onClick={onSelect} className="h-full text-left">
-      <Card className={`flex h-full flex-col ring-2 transition ${selected ? 'ring-[#F97316]' : 'ring-transparent'}`}>
+      <Card className={`flex h-full flex-col ring-2 transition ${selected ? 'ring-brand' : 'ring-transparent'}`}>
       <div className="flex items-start justify-between gap-4">
         <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-3xl ${tone}`}>
           <FileText className="h-9 w-9" />
@@ -21,8 +21,8 @@ function TaskCard({ item, selected, onSelect }) {
       </div>
 
       <div className="mt-5">
-        <p className="text-sm font-black uppercase text-[#F97316]">{item.type}</p>
-        <h3 className="mt-1 text-2xl font-black text-slate-900">{item.title}</h3>
+        <p className="text-sm font-black uppercase text-brand-accent">{item.type}</p>
+        <h3 className="mt-1 text-2xl font-black text-brand-ink">{item.title}</h3>
       </div>
 
       <div className="mt-5 grid gap-3">
@@ -34,9 +34,9 @@ function TaskCard({ item, selected, onSelect }) {
       <div className="mt-auto pt-5">
         <div className="flex items-center justify-between rounded-3xl bg-slate-50 px-4 py-3">
           <span className="font-bold text-slate-500">Điểm hiện tại</span>
-          <span className="font-black text-slate-900">{item.score}</span>
+          <span className="font-black text-brand-ink">{item.score}</span>
         </div>
-        <div className={`mt-4 inline-flex w-full items-center justify-center gap-2 rounded-3xl py-4 font-black ${selected ? 'bg-[#2563EB] text-white' : 'bg-orange-50 text-[#F97316]'}`}>
+        <div className={`mt-4 inline-flex w-full items-center justify-center gap-2 rounded-3xl py-4 font-black ${selected ? 'brand-primary' : 'brand-secondary'}`}>
           {selected ? 'Đang xem chi tiết' : 'Xem chi tiết'}
           <ChevronRight className="h-5 w-5" />
         </div>
@@ -49,7 +49,7 @@ function TaskCard({ item, selected, onSelect }) {
 function MetaItem({ icon: Icon, label, value }) {
   return (
     <div className="rounded-3xl bg-slate-50 p-4">
-      <Icon className="h-5 w-5 text-[#F97316]" />
+      <Icon className="h-5 w-5 text-brand-accent" />
       <p className="mt-2 text-xs font-black uppercase text-slate-400">{label}</p>
       <p className="mt-1 font-black text-slate-800">{value}</p>
     </div>

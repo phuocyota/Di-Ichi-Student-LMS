@@ -5,21 +5,21 @@ import Card from '../common/Card.jsx';
 function OnlineClassCard({ item }) {
   return (
     <Card>
-      <div className="grid h-20 w-20 place-items-center rounded-3xl bg-blue-50 text-[#2563EB]">
-        <Video className="h-11 w-11" />
+      <div className="grid h-12 w-12 place-items-center rounded-xl bg-canvas text-brand-ink">
+        <Video className="h-6 w-6" />
       </div>
-      <h3 className="mt-5 text-2xl font-black text-slate-900 sm:text-3xl">{item.className}</h3>
-      <p className="mt-1 font-bold text-[#2563EB]">{item.courseName}</p>
-      <div className="mt-4 space-y-3 text-base font-bold text-slate-600 sm:text-lg">
-        <p><Clock3 className="mr-2 inline h-5 w-5 text-[#F97316]" />{formatScheduleTime(item.startAt, item.endAt)}</p>
-        <p><GraduationCap className="mr-2 inline h-5 w-5 text-[#2563EB]" />{item.teacherName}</p>
-        <p><MessageCircle className="mr-2 inline h-5 w-5 text-[#22C55E]" />{item.physicalRoom || 'Phòng học trực tuyến'}</p>
+      <h3 className="mt-4 text-xl font-bold text-brand-ink">{item.className}</h3>
+      <p className="mt-1 font-medium text-copy">{item.courseName}</p>
+      <div className="mt-4 space-y-3 text-sm text-slate-600">
+        <p><Clock3 className="mr-2 inline h-5 w-5 text-muted" />{formatScheduleTime(item.startAt, item.endAt)}</p>
+        <p><GraduationCap className="mr-2 inline h-5 w-5 text-muted" />{item.teacherName}</p>
+        <p><MessageCircle className="mr-2 inline h-5 w-5 text-muted" />{item.physicalRoom || 'Phòng học trực tuyến'}</p>
       </div>
-      {!item.meetingStarted && new Date(item.startAt).getTime() > Date.now() && <p className="mt-4 font-bold text-orange-600">Bắt đầu sau {Math.ceil((new Date(item.startAt).getTime() - Date.now()) / 60000)} phút</p>}
+      {!item.meetingStarted && new Date(item.startAt).getTime() > Date.now() && <p className="mt-4 font-medium text-copy">Bắt đầu sau {Math.ceil((new Date(item.startAt).getTime() - Date.now()) / 60000)} phút</p>}
       {item.canJoin ? (
-        <Link to={`/online/${item.scheduleId}`} className="mt-8 block w-full rounded-3xl bg-[#F97316] py-5 text-center text-xl font-black text-white shadow-lg shadow-orange-200">Tham gia</Link>
+        <Link to={`/online/${item.scheduleId}`} className="mt-6 block w-full brand-primary py-3 text-center">Tham gia</Link>
       ) : (
-        <div className="mt-8 rounded-3xl bg-slate-100 px-4 py-4 text-center font-black text-slate-500">{item.joinReason}</div>
+        <div className="mt-6 rounded-xl bg-canvas px-4 py-3 text-center font-medium text-slate-600">{item.joinReason}</div>
       )}
     </Card>
   );

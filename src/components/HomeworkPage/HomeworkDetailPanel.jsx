@@ -13,13 +13,13 @@ function HomeworkDetailPanel({ homework, files, onAddFiles, onRemoveFile }) {
       <Card>
         <SectionTitle icon={FileText} title="Chi tiết bài tập" />
         <div className="mt-5">
-          <p className="text-sm font-black uppercase text-[#F97316]">{homework.type}</p>
-          <h3 className="mt-1 text-3xl font-black text-slate-900">{homework.title}</h3>
+          <p className="text-sm font-black uppercase text-brand-accent">{homework.type}</p>
+          <h3 className="mt-1 text-3xl font-black text-brand-ink">{homework.title}</h3>
           <p className="mt-2 font-bold text-slate-500">{homework.course} - {homework.teacher}</p>
         </div>
 
-        <div className="mt-5 rounded-3xl bg-orange-50 p-4">
-          <p className="text-sm font-black uppercase text-[#F97316]">Yêu cầu bài tập</p>
+        <div className="mt-5 rounded-3xl bg-brand-soft p-4">
+          <p className="text-sm font-black uppercase text-brand-accent">Yêu cầu bài tập</p>
           <p className="mt-2 font-semibold leading-7 text-slate-700">{homework.instruction}</p>
         </div>
 
@@ -36,7 +36,7 @@ function HomeworkDetailPanel({ homework, files, onAddFiles, onRemoveFile }) {
             {homework.rubric.map((rubric) => (
               <div key={rubric.label} className="flex items-center justify-between rounded-3xl bg-slate-50 px-4 py-3">
                 <span className="font-bold text-slate-600">{rubric.label}</span>
-                <span className="font-black text-[#F97316]">{rubric.points}đ</span>
+                <span className="font-black text-brand-accent">{rubric.points}đ</span>
               </div>
             ))}
           </div>
@@ -49,15 +49,15 @@ function HomeworkDetailPanel({ homework, files, onAddFiles, onRemoveFile }) {
 
       <SubmissionPanel homework={homework} files={files} onAddFiles={onAddFiles} onRemoveFile={onRemoveFile} />
 
-      <Card className="bg-[#FFF7ED]">
+      <Card className="bg-brand-soft">
         <SectionTitle icon={MessageCircle} title="Feedback" />
         <div className="mt-5 rounded-3xl bg-white p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-3xl bg-orange-50 text-[#F97316]">
+            <div className="grid h-11 w-11 place-items-center rounded-3xl bg-brand-soft text-brand-accent">
               <UserRound className="h-5 w-5" />
             </div>
             <div>
-              <p className="font-black text-slate-900">{homework.teacher}</p>
+              <p className="font-black text-brand-ink">{homework.teacher}</p>
               <p className="text-sm font-bold text-slate-400">Giáo viên phụ trách</p>
             </div>
           </div>
@@ -87,9 +87,9 @@ function HomeworkFilePreview({ homework }) {
 
 function AttachmentFileCard({ file }) {
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-orange-100">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-brand-border">
       <div className="flex items-start gap-3">
-        <div className="mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-orange-50 text-[#F97316]">
+        <div className="mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand-accent">
           <FileText className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
@@ -98,11 +98,11 @@ function AttachmentFileCard({ file }) {
             <span className="shrink-0 rounded-2xl bg-slate-50 px-3 py-1 text-sm font-black text-slate-500 ring-1 ring-slate-200">{file.format}</span>
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
-            <a href={file.previewUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-white px-4 font-black text-[#B45309] ring-1 ring-orange-100">
+            <a href={file.previewUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl brand-secondary px-4 font-black">
               <Eye className="h-4 w-4" />
               Xem trước
             </a>
-            <a href={file.downloadUrl} download={file.fileName} className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-[#F97316] px-4 font-black text-white shadow-md shadow-orange-200">
+            <a href={file.downloadUrl} download={file.fileName} className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl brand-primary px-4 font-black shadow-md shadow-brand/15">
               <Download className="h-4 w-4" />
               Tải về
             </a>
@@ -117,7 +117,7 @@ function DetailMetric({ label, value }) {
   return (
     <div className="rounded-3xl bg-slate-50 p-4">
       <p className="text-xs font-black uppercase text-slate-400">{label}</p>
-      <p className="mt-1 font-black text-slate-900">{value}</p>
+      <p className="mt-1 font-black text-brand-ink">{value}</p>
     </div>
   );
 }

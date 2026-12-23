@@ -183,11 +183,11 @@ function ClassroomBoard({ socket, scheduleId, permissions }) {
   const box = viewBoxOf(view)
   const drawing = canWrite && draft.current
   const items = drawing ? [...strokes, drawing] : strokes
-  const toolClass = (active) => `flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-black ${active ? 'bg-orange-500 text-white' : 'bg-slate-100'}`
+  const toolClass = (active) => `flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-black ${active ? 'bg-brand text-brand-ink' : 'bg-slate-100'}`
   return (
-    <section ref={sectionRef} className="border-t border-white/10 bg-white p-3 text-slate-900">
+    <section ref={sectionRef} className="border-t border-white/10 bg-white p-3 text-brand-ink">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 font-black"><PenLine className="h-5 w-5 text-orange-500" />Bảng tương tác</div>
+        <div className="flex items-center gap-2 font-black"><PenLine className="h-5 w-5 text-brand-accent" />Bảng tương tác</div>
         <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Công cụ bảng trắng">
           {canWrite && (
             <button type="button" aria-pressed={activeTool === 'pen'} onClick={() => setTool('pen')} className={toolClass(activeTool === 'pen')}>

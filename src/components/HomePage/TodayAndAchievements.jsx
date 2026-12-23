@@ -19,9 +19,9 @@ function TodayAndAchievements() {
           <div className="mt-5 space-y-4">
             {timeline.map((item) => (
               <div key={item.time} className="flex gap-4">
-                <div className="w-16 shrink-0 rounded-3xl bg-orange-50 py-3 text-center text-sm font-black text-[#F97316]">{item.time}</div>
-                <div className="border-l-4 border-orange-200 pl-4">
-                  <h4 className="font-black text-slate-900">{item.title}</h4>
+                <div className="w-16 shrink-0 rounded-3xl bg-brand-soft py-3 text-center text-sm font-black text-brand-accent">{item.time}</div>
+                <div className="border-l-4 border-brand-border pl-4">
+                  <h4 className="font-black text-brand-ink">{item.title}</h4>
                   <p className="text-sm font-bold text-slate-500">{item.teacher} - {item.type}</p>
                 </div>
               </div>
@@ -34,14 +34,14 @@ function TodayAndAchievements() {
       <Card>
         <div className="flex items-center justify-between gap-3">
           <SectionTitle icon={Trophy} title="Thành tích nổi bật" />
-          <NavLink to="/achievements" className="rounded-3xl bg-orange-50 px-4 py-2 text-sm font-black text-[#F97316]">
+          <NavLink to="/achievements" className="rounded-3xl brand-secondary px-4 py-2 text-sm font-black">
             Xem tất cả
           </NavLink>
         </div>
         <div className="mt-5 flex gap-4 overflow-x-auto pb-2 hide-scrollbar">
           {highlightedBadges.map((badge, index) => (
-            <div key={badge.id} className="min-w-48 rounded-3xl bg-gradient-to-br from-orange-50 to-white p-4 shadow-sm">
-              <div className="grid h-14 w-14 place-items-center rounded-3xl bg-[#FDBA74] text-white">
+            <div key={badge.id} className="min-w-48 rounded-3xl bg-gradient-to-br from-brand-soft to-white p-4 shadow-sm">
+              <div className="grid h-14 w-14 place-items-center rounded-3xl bg-brand text-brand-ink">
                 <Medal className="h-8 w-8" />
               </div>
               <h4 className="mt-4 text-lg font-black">{badge.title}</h4>

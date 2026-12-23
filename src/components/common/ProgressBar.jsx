@@ -7,9 +7,9 @@ function ProgressBar({ value, label }) {
         <span className="min-w-0 truncate">{label || 'Tiến độ'}</span>
         <span>{value}%</span>
       </div>
-      <div className="h-4 overflow-hidden rounded-full bg-orange-100">
+      <div className="h-4 overflow-hidden rounded-full bg-brand-selected">
         <motion.div
-          className="h-full rounded-full bg-gradient-to-r from-[#F97316] to-[#FDBA74]"
+          className="h-full rounded-full bg-gradient-to-r from-brand to-brand-hover"
           initial={{ width: 0 }}
           animate={{ width: `${value}%` }}
           transition={{ duration: 0.8, ease: 'easeOut' }}

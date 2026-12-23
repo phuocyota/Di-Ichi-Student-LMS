@@ -5,7 +5,7 @@ export function SessionEndedScreen({ state, onBack, onRejoin }) {
     {onRejoin && <p role="status" className="font-semibold text-emerald-600">Giáo viên đã cho bạn vào lại lớp.</p>}
     <div className="flex flex-wrap justify-center gap-3">
       {onRejoin && <button type="button" onClick={onRejoin} className="rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white">Vào lại lớp</button>}
-      <button type="button" onClick={onBack} className="rounded-xl bg-orange-600 px-5 py-3 font-bold text-white">Quay lại danh sách lớp</button>
+      <button type="button" onClick={onBack} className="rounded-xl brand-primary px-5 py-3 font-bold">Quay lại danh sách lớp</button>
     </div>
   </section>;
 }

@@ -8,11 +8,11 @@ function CourseCard({ course }) {
       <Card className="h-full overflow-hidden p-0">
         <img className="h-48 w-full object-cover" src={course.image} alt={course.title} />
         <div className="p-5">
-          <span className="rounded-3xl bg-[#FFF7ED] px-3 py-1 text-sm font-black text-[#F97316]">{course.tag}</span>
-          <h3 className="mt-4 text-2xl font-black text-slate-900">{course.title}</h3>
+          <span className="rounded-3xl bg-brand-soft px-3 py-1 text-sm font-black text-brand-accent">{course.tag}</span>
+          <h3 className="mt-4 text-2xl font-black text-brand-ink">{course.title}</h3>
           <p className="mt-1 font-bold text-slate-500">Giáo viên: {course.teacher}</p>
           <ProgressBar value={course.progress} />
-          <div className="mt-5 w-full rounded-3xl bg-[#F97316] py-4 text-center font-black text-white shadow-lg shadow-orange-200">
+          <div className="mt-5 w-full rounded-3xl brand-primary py-4 text-center font-black shadow-lg shadow-brand/15">
             Tiếp tục học
           </div>
         </div>

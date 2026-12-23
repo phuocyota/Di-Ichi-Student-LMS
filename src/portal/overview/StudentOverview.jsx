@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BookOpen,
   CalendarDays,
+  RefreshCw,
   CheckCheck,
   Clock3,
   FileText,
@@ -95,7 +96,7 @@ export function StudentOverview({ notifications }) {
           disabled={busy}
           onClick={() => reload().catch(() => {})}
         >
-          <CalendarDays size={16} aria-hidden="true" /> Làm mới
+          <RefreshCw size={16} aria-hidden="true" /> Làm mới
         </button>
       </div>
       <section className="overview-welcome" aria-label="Chào mừng học viên">
@@ -119,7 +120,7 @@ export function StudentOverview({ notifications }) {
                 <Video size={18} aria-hidden="true" /> Vào lớp online
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>
-            <Link className="overview-primary-link" to="/lessons">
+            <Link className="overview-secondary-link" to="/lessons">
               <Play size={16} aria-hidden="true" /> Vào học{" "}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
@@ -209,7 +210,7 @@ export function StudentOverview({ notifications }) {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
-                        {s.room?.name && <span> · {s.room.name}</span>}
+                        {s.room && <span> · {s.room}</span>}
                       </p>
                     </div>
                     <CalendarDays

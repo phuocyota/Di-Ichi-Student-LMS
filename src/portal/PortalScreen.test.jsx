@@ -21,7 +21,6 @@ vi.mock("../portal/portalLoaders.js", async (importOriginal) => ({
   loadPortal: (await import("../test/portalLoadersMock.js")).fixtureLoadPortal,
 }));
 
-
 const empty = () => ({
   profile: {
     id: "student-1",
@@ -172,6 +171,9 @@ describe("API portal screens", () => {
       return ok(structuredClone(data));
     });
     mount("homework");
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^(Làm bài|Xem bài nộp)$/ }),
+    );
     fireEvent.change(await screen.findByLabelText("Bài làm"), {
       target: { value: "My persisted answer" },
     });
@@ -226,6 +228,9 @@ describe("API portal screens", () => {
       return ok(structuredClone(data));
     });
     mount("homework");
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^(Làm bài|Xem bài nộp)$/ }),
+    );
     expect(await screen.findByLabelText("Bài làm")).toHaveValue("X");
     fireEvent.click(screen.getByRole("button", { name: "Gỡ tệp old-0.txt" }));
     fireEvent.change(screen.getByLabelText(/Tệp đính kèm/), {
@@ -254,6 +259,9 @@ describe("API portal screens", () => {
   it("blocks more than ten total files without uploading or submitting", async () => {
     fetch.mockResolvedValue(ok(resubmissionData(9)));
     mount("homework");
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^(Làm bài|Xem bài nộp)$/ }),
+    );
     await screen.findByLabelText("Bài làm");
     fireEvent.change(screen.getByLabelText(/Tệp đính kèm/), {
       target: { files: [new File(["a"], "a.txt"), new File(["b"], "b.txt")] },
@@ -282,6 +290,9 @@ describe("API portal screens", () => {
       return ok(structuredClone(data));
     });
     mount("homework");
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^(Làm bài|Xem bài nộp)$/ }),
+    );
     fireEvent.change(await screen.findByLabelText("Bài làm"), {
       target: { value: "Draft edit" },
     });
@@ -326,9 +337,11 @@ describe("API portal screens", () => {
       return ok(structuredClone(data));
     });
     mount("homework", <Probe />);
+    fireEvent.click(await screen.findByRole("button", { name: "Xem bài nộp" }));
     await screen.findByText("Resubmit");
     const a = within(screen.getByText("Resubmit").closest("article"));
     const b = within(screen.getByText("Homework B").closest("article"));
+    fireEvent.click(b.getByRole("button", { name: "Làm bài" }));
     fireEvent.change(b.getByLabelText("Bài làm"), {
       target: { value: "Draft B" },
     });
@@ -389,6 +402,9 @@ describe("API portal screens", () => {
       return ok(structuredClone(data));
     });
     mount("homework");
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^(Làm bài|Xem bài nộp)$/ }),
+    );
     const input = await screen.findByLabelText(/Tệp đính kèm/);
     fireEvent.change(input, {
       target: {
@@ -418,6 +434,7 @@ describe("API portal screens", () => {
     const data = resubmissionData(1);
     fetch.mockImplementation(async () => ok(structuredClone(data)));
     mount("homework", <Probe />);
+    fireEvent.click(await screen.findByRole("button", { name: "Xem bài nộp" }));
     expect(await screen.findByLabelText("Bài làm")).toHaveValue("X");
     data.submissions[0].submittedAt = "2026-11-12T14:00:00Z";
     data.records[0].content = { text: "Other device", fileIds: ["new-remote"] };
@@ -437,6 +454,7 @@ describe("API portal screens", () => {
     const data = resubmissionData(1);
     fetch.mockImplementation(async () => ok(structuredClone(data)));
     mount("homework", <Probe />);
+    fireEvent.click(await screen.findByRole("button", { name: "Xem bài nộp" }));
     fireEvent.change(await screen.findByLabelText("Bài làm"), {
       target: { value: "Local draft" },
     });
@@ -472,6 +490,9 @@ describe("API portal screens", () => {
       return ok(structuredClone(data));
     });
     mount("homework");
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^(Làm bài|Xem bài nộp)$/ }),
+    );
     fireEvent.change(await screen.findByLabelText("Bài làm"), {
       target: { value: "Keep this draft" },
     });
@@ -624,4 +645,75 @@ describe("API portal screens", () => {
     mount("quiz");
     expect(await screen.findByText("Exam from teacher")).toBeInTheDocument();
   });
+});
+
+it("preserves homework text and selected files across collapse", async () => {
+  const data = empty();
+  data.homework = [{ id: "hw", title: "Writing", status: "assigned" }];
+  fetch.mockResolvedValue(ok(data));
+  mount("homework");
+  const toggle = await screen.findByRole("button", { name: "Làm bài" });
+  expect(screen.queryByRole("textbox", { name: "Bài làm" })).toBeNull();
+  fireEvent.click(toggle);
+  const file = new File(["draft"], "draft.txt");
+  fireEvent.change(screen.getByLabelText("Bài làm"), {
+    target: { value: "Hello" },
+  });
+  fireEvent.change(screen.getByLabelText(/Tệp đính kèm/), {
+    target: { files: [file] },
+  });
+  fireEvent.click(toggle);
+  expect(screen.getByLabelText("Bài làm")).not.toBeVisible();
+  fireEvent.click(toggle);
+  expect(screen.getByLabelText("Bài làm")).toHaveValue("Hello");
+  expect(screen.getByLabelText(/Tệp đính kèm/).files[0]).toBe(file);
+  expect(screen.getByText("Chờ tải: draft.txt")).toBeVisible();
+});
+
+it("localizes class dates and known statuses while preserving unknown values", async () => {
+  const data = empty();
+  data.classes = ["active", "upcoming", "finished", "custom"].map((status) => ({
+    id: status,
+    name: "Class " + status,
+    status,
+    startDate: "2026-02-03",
+    endDate: "2026-05-04",
+  }));
+  fetch.mockResolvedValue(ok(data));
+  mount("courses");
+  expect(await screen.findByText("Đang học")).toBeVisible();
+  expect(screen.getByText("Sắp khai giảng")).toBeVisible();
+  expect(screen.getByText("Đã kết thúc")).toBeVisible();
+  expect(screen.getByText("custom")).toBeVisible();
+  expect(screen.getAllByText("03/02/2026 — 04/05/2026")).toHaveLength(4);
+  fireEvent.click(screen.getAllByRole("button", { name: "Xem lớp" })[0]);
+  expect(screen.getByRole("button", { name: "Bài học" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+it("distinguishes overdue, pending, submitted and returned homework", async () => {
+  const data = empty();
+  data.homework = ["late", "pending", "sent", "returned"].map((id) => ({
+    id,
+    title: id,
+    status: "assigned",
+    deadline: id === "pending" ? "2099-02-03T08:05" : "2020-02-03T08:05",
+  }));
+  data.submissions = ["sent", "returned"].map((id) => ({ id, homeworkId: id }));
+  data.records = [
+    {
+      kind: "submission-files",
+      parentId: "returned",
+      content: { returned: true },
+    },
+  ];
+  fetch.mockResolvedValue(ok(data));
+  mount("homework");
+  expect(await screen.findByText("Quá hạn")).toBeVisible();
+  expect(screen.getByText("Chưa nộp")).toBeVisible();
+  expect(screen.getByText("Hạn nộp 08:05 03/02/2099")).toBeVisible();
+  expect(screen.getByText("Đã nộp")).toBeVisible();
+  expect(screen.getByText("Đã chấm")).toBeVisible();
 });

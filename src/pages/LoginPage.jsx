@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { GraduationCap, LogIn } from "lucide-react";
+import logo from "../assets/logo/LOGO_Diichi.webp";
+import { LogIn } from "lucide-react";
 import {
   getAccessToken,
   setAccessToken,
@@ -38,15 +39,13 @@ function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center px-4 py-10">
+    <main className="student-login grid min-h-screen place-items-center px-4 py-10">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-3xl bg-white p-7 shadow-xl shadow-orange-100"
+        className="w-full max-w-md surface-card p-6 sm:p-8"
       >
-        <div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-orange-50 text-[#F97316]">
-          <GraduationCap className="h-11 w-11" />
-        </div>
-        <h1 className="mt-5 text-center text-3xl font-black text-slate-900">
+        <img src={logo} alt="Di-Ichi" className="mx-auto h-20 w-32 object-contain" />
+        <h1 className="mt-4 text-center text-3xl font-bold text-brand-ink">
           Đăng nhập học sinh
         </h1>
         {(location.state?.passwordChanged ||
@@ -58,27 +57,27 @@ function LoginPage() {
             Đã đổi mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.
           </p>
         )}
-        <p className="mt-2 text-center font-semibold text-slate-500">
+        <p className="mt-2 text-center text-balance text-muted">
           Vào lớp học trực tuyến bằng tài khoản Di-Ichi.
         </p>
-        <label className="mt-7 block text-sm font-black text-slate-700">
+        <label className="mt-6 block text-sm font-semibold text-slate-700">
           Email
           <input
             required
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-2 w-full rounded-2xl border border-orange-100 px-4 py-3 font-semibold outline-none focus:border-orange-400"
+            className="mt-2 w-full rounded-xl border border-control px-4 py-3 text-base font-normal text-copy outline-none focus:border-brand-hover focus:ring-3 focus:ring-brand-focus"
           />
         </label>
-        <label className="mt-4 block text-sm font-black text-slate-700">
+        <label className="mt-4 block text-sm font-semibold text-slate-700">
           Mật khẩu
           <input
             required
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mt-2 w-full rounded-2xl border border-orange-100 px-4 py-3 font-semibold outline-none focus:border-orange-400"
+            className="mt-2 w-full rounded-xl border border-control px-4 py-3 text-base font-normal text-copy outline-none focus:border-brand-hover focus:ring-3 focus:ring-brand-focus"
           />
         </label>
         {error ? (
@@ -88,7 +87,7 @@ function LoginPage() {
         ) : null}
         <button
           disabled={submitting}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#F97316] py-4 text-lg font-black text-white disabled:opacity-60"
+          className="mt-6 flex w-full items-center justify-center gap-2 brand-primary py-3 text-base"
         >
           <LogIn className="h-5 w-5" />
           {submitting ? "Đang đăng nhập..." : "Đăng nhập"}

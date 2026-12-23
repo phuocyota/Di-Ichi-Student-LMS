@@ -45,14 +45,14 @@ function OnlineClassGrid() {
   const onEnded = useCallback(() => { void load({ silent: true }); }, [load]);
   useOnlineScheduleWatcher(scheduleIds, onStarted, onEnded);
 
-  if (loading) return <p className="rounded-3xl bg-white p-8 text-center text-lg font-black text-slate-500">Đang tải lịch học...</p>;
+  if (loading) return <p className="surface-card p-8 text-center text-muted">Đang tải lịch học...</p>;
   if (error) return <div role="alert" className="rounded-3xl bg-red-50 p-6 font-bold text-red-600"><p>{error}</p><button type="button" onClick={() => load()}>Thử lại</button></div>;
-  if (!classes.length) return <p className="rounded-3xl bg-white p-8 text-center text-lg font-black text-slate-500">Chưa có buổi học online sắp tới.</p>;
+  if (!classes.length) return <p className="surface-card p-8 text-center text-muted">Chưa có buổi học online sắp tới.</p>;
 
   return (
     <div className="space-y-6">
       {[['Đang diễn ra', classes.filter(item => item.meetingStarted)], ['Sắp tới', classes.filter(item => !item.meetingStarted)]].map(([title, items]) => items.length > 0 && <section key={title}>
-        <h2 className="mb-4 text-xl font-black">{title}</h2>
+        <h2 className="mb-4 text-xl font-semibold text-brand-ink">{title}</h2>
         <div className="grid gap-6 md:grid-cols-2">{items.map(item => <OnlineClassCard key={item.scheduleId} item={item} />)}</div>
       </section>)}
     </div>

@@ -1,3 +1,15 @@
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  ChevronDown,
+  Clock3,
+  FileText,
+  Layers3,
+  Paperclip,
+  RefreshCw,
+  Trophy,
+} from "lucide-react";
 import LessonHomeworkCard from "./homework/LessonHomeworkCard.jsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -29,12 +41,36 @@ const localDateTime = (value) => {
   const d = new Date(value);
   return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
-const date = (value) => (value ? new Date(value).toLocaleString("vi-VN") : "—");
+const classStatuses = new Map([
+  ["active", "Đang học"],
+  ["upcoming", "Sắp khai giảng"],
+  ["finished", "Đã kết thúc"],
+  ["full", "Đã đủ sĩ số"],
+]);
+const dayFormat = new Intl.DateTimeFormat("vi-VN", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+const timeFormat = new Intl.DateTimeFormat("vi-VN", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+function date(value, withTime = true) {
+  if (!value || !Number.isFinite(Date.parse(value))) return "—";
+  if (!withTime && /^\d{4}-\d{2}-\d{2}$/.test(value))
+    return value.split("-").reverse().join("/");
+  const d = new Date(value);
+  return withTime
+    ? `${timeFormat.format(d)} ${dayFormat.format(d)}`
+    : dayFormat.format(d);
+}
 const Empty = ({ children = "Chưa có dữ liệu." }) => (
   <p className="portal-empty">{children}</p>
 );
-const Card = ({ children }) => (
-  <article className="portal-card">{children}</article>
+const Card = ({ children, className = "" }) => (
+  <article className={`portal-card ${className}`}>{children}</article>
 );
 function FileButton({ id }) {
   const { download, data } = usePortal();
@@ -151,43 +187,62 @@ export function PortalScreen({ mode = "dashboard" }) {
         <Notifications />
       </>
     );
-  else if (["classes", "courses"].includes(mode))
+  else if (["classes", "courses"].includes(mode)) {
+    const classes = data.classes.filter(
+      (c) =>
+        (!classId || c.id === classId) &&
+        (!search || c.name.toLowerCase().includes(search.toLowerCase())),
+    );
     content = (
       <>
-        <div className="portal-grid">
-          {data.classes
-            .filter(
-              (c) =>
-                (!classId || c.id === classId) &&
-                (!search ||
-                  c.name.toLowerCase().includes(search.toLowerCase())),
-            )
-            .map((c) => {
-              const course = data.courses.find((x) => x.id === c.courseId);
-              return (
-                <Card key={c.id}>
+        <div className={classId ? "portal-grid course-detail" : "portal-grid"}>
+          {classes.map((c) => {
+            const course = data.courses.find((x) => x.id === c.courseId);
+            return (
+              <Card key={c.id} className="course-summary">
+                <div className="summary-line">
+                  <span className="category-icon">
+                    <BookOpen size={21} />
+                  </span>
+                  {c.status && (
+                    <span className="status-chip" data-tone={c.status}>
+                      {classStatuses.get(c.status) ?? c.status}
+                    </span>
+                  )}
+                </div>
+                <div>
                   <h2>{c.name}</h2>
                   <p>
-                    {course?.name} · {course?.level}
+                    {[course?.name, course?.level, c.code]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
-                  <p className="portal-muted">
-                    {c.code} · {c.status}
-                  </p>
-                  <p>
-                    {date(c.startDate)} — {date(c.endDate)}
-                  </p>
+                </div>
+                <p className="summary-date">
+                  <CalendarDays size={16} />
+                  {date(c.startDate, false)} — {date(c.endDate, false)}
+                </p>
+                {(course?.orientation || c.note) && (
                   <p>{course?.orientation || c.note}</p>
-                  <button onClick={() => setClassId(c.id)}>Xem lớp</button>
-                </Card>
-              );
-            })}
+                )}
+                {classId ? (
+                  <button onClick={() => setClassId("")}>Tất cả lớp</button>
+                ) : (
+                  <button className="primary" onClick={() => setClassId(c.id)}>
+                    Xem lớp <ArrowRight size={16} />
+                  </button>
+                )}
+              </Card>
+            );
+          })}
         </div>
+        {data.classes.length > 0 && !classes.length && <Empty />}
         {!data.classes.length && (
           <Empty>Bạn chưa được phân công hoặc đăng ký lớp học.</Empty>
         )}
         {classId && (
           <>
-            <div className="portal-actions">
+            <div className="portal-actions class-tabs">
               {(teacher
                 ? [
                     "students",
@@ -210,7 +265,12 @@ export function PortalScreen({ mode = "dashboard" }) {
                     "progress",
                   ]
               ).map((key) => (
-                <button key={key} onClick={() => setTab(key)}>
+                <button
+                  key={key}
+                  aria-pressed={tab === key}
+                  className={tab === key ? "primary" : undefined}
+                  onClick={() => setTab(key)}
+                >
                   {{ students: "Học sinh", attendance: "Điểm danh" }[key] ||
                     titles[key]}
                 </button>
@@ -244,7 +304,7 @@ export function PortalScreen({ mode = "dashboard" }) {
         )}
       </>
     );
-  else if (mode === "schedules")
+  } else if (mode === "schedules")
     content = (
       <ScheduleList
         rows={filtered(data.schedules)}
@@ -291,15 +351,30 @@ export function PortalScreen({ mode = "dashboard" }) {
       <>
         <div className="portal-grid">
           <Card>
-            <h2>Bài học hoàn thành</h2>
+            <div className="record-heading">
+              <span className="category-icon">
+                <BookOpen size={20} />
+              </span>
+              <h2>Bài học hoàn thành</h2>
+            </div>
             <span className="portal-stat">{completed}</span>
           </Card>
           <Card>
-            <h2>Lượt quiz đã nộp</h2>
+            <div className="record-heading">
+              <span className="category-icon">
+                <Layers3 size={20} />
+              </span>
+              <h2>Lượt quiz đã nộp</h2>
+            </div>
             <span className="portal-stat">{attempts.length}</span>
           </Card>
           <Card>
-            <h2>Điểm quiz trung bình /100</h2>
+            <div className="record-heading">
+              <span className="category-icon">
+                <Trophy size={20} />
+              </span>
+              <h2>Điểm quiz trung bình /100</h2>
+            </div>
             <span className="portal-stat">
               {attempts.length
                 ? Math.round(
@@ -329,11 +404,11 @@ export function PortalScreen({ mode = "dashboard" }) {
       <header className="portal-toolbar">
         <h1>{titles[mode]}</h1>
         <button disabled={busy} onClick={() => reload().catch(() => {})}>
-          Làm mới
+          <RefreshCw size={16} /> Làm mới
         </button>
       </header>
       {!["profile", "achievements"].includes(mode) && (
-        <div className="portal-toolbar">
+        <div className="portal-toolbar surface-card">
           <select
             aria-label="Lọc lớp học"
             disabled={busy}
@@ -361,7 +436,7 @@ export function PortalScreen({ mode = "dashboard" }) {
   );
 }
 
-function Notifications({ compact = false }) {
+export function Notifications({ compact = false }) {
   const { data, act, busy } = usePortal();
   const [showAll, setShowAll] = useState(false);
   const rows =
@@ -607,60 +682,114 @@ function Homework({ classId, rows, teacher }) {
           </form>
         </Card>
       )}
-      <div className="portal-grid">
-        {rows.map((h) => (
-          <Card key={h.id}>
-            <h2>{h.title}</h2>
-            <p className="portal-muted">
-              {data.classes.find((c) => c.id === h.classId)?.name} · Hạn nộp{" "}
-              {date(h.deadline)}
-            </p>
-            <p>{h.note}</p>
-            {teacher ? (
-              <>
-                <p>
-                  {data.submissions.filter((s) => s.homeworkId === h.id).length}{" "}
-                  bài nộp
-                </p>
-                <button
-                  onClick={() => {
-                    setEditing(h);
-                    const d = new Date(h.deadline);
-                    setForm({
-                      title: h.title,
-                      note: h.note || "",
-                      classId: h.classId,
-                      deadline: new Date(d - d.getTimezoneOffset() * 60000)
-                        .toISOString()
-                        .slice(0, 16),
-                    });
-                  }}
-                >
-                  Chỉnh sửa
-                </button>
-              </>
-            ) : h.lessonPlanId ? (
-              <LessonHomeworkCard homework={h} />
-            ) : (
-              <Submission homework={h} />
-            )}
-          </Card>
-        ))}
+      <div className={teacher ? "portal-grid" : "homework-list"}>
+        {rows.map((h) =>
+          !teacher ? (
+            <StudentHomework key={h.id} homework={h} />
+          ) : (
+            <Card key={h.id}>
+              <h2>{h.title}</h2>
+              <p className="portal-muted">
+                {data.classes.find((c) => c.id === h.classId)?.name} · Hạn nộp{" "}
+                {date(h.deadline)}
+              </p>
+              <p>{h.note}</p>
+
+              <p>
+                {data.submissions.filter((s) => s.homeworkId === h.id).length}{" "}
+                bài nộp
+              </p>
+              <button
+                onClick={() => {
+                  setEditing(h);
+                  const d = new Date(h.deadline);
+                  setForm({
+                    title: h.title,
+                    note: h.note || "",
+                    classId: h.classId,
+                    deadline: new Date(d - d.getTimezoneOffset() * 60000)
+                      .toISOString()
+                      .slice(0, 16),
+                  });
+                }}
+              >
+                Chỉnh sửa
+              </button>
+            </Card>
+          ),
+        )}
         {!rows.length && <Empty>Chưa có bài tập.</Empty>}
       </div>
     </>
   );
 }
-function Submission({ homework }) {
-  const { data, mutate, busy, setError } = usePortal();
+function StudentHomework({ homework }) {
+  const { data } = usePortal();
+  const [open, setOpen] = useState(false);
   const submission = data.submissions.find((s) => s.homeworkId === homework.id);
-  const meta = data.records.find(
-    (r) => r.kind === "submission-files" && r.parentId === submission?.id,
+  const meta =
+    submission &&
+    data.records.find(
+      (r) => r.kind === "submission-files" && r.parentId === submission.id,
+    );
+  const progress = homework.lessonProgress;
+  const complete =
+    progress && progress.total > 0 && progress.answered >= progress.total;
+  const [tone, label] =
+    meta?.content.returned || (complete && progress.score != null)
+      ? ["active", "Đã chấm"]
+      : submission || complete
+      ? ["upcoming", "Đã nộp"]
+      : Date.parse(homework.deadline) < Date.now()
+      ? ["late", "Quá hạn"]
+      : ["pending", "Chưa nộp"];
+  const className = data.classes.find((c) => c.id === homework.classId)?.name;
+  const expandable =
+    !homework.lessonPlanId && (submission || homework.status === "assigned");
+  return (
+    <Card>
+      <div className="homework-summary">
+        <span className="category-icon">
+          <FileText size={20} />
+        </span>
+        <div>
+          <h2>{homework.title}</h2>
+          <p>{className}</p>
+        </div>
+        <span className="summary-date">
+          <Clock3 size={16} /> Hạn nộp {date(homework.deadline)}
+        </span>
+        <span className="status-chip" data-tone={tone}>
+          {label}
+        </span>
+        {expandable && (
+          <button
+            aria-expanded={open}
+            aria-controls={`answer-${homework.id}`}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? "Thu gọn" : submission ? "Xem bài nộp" : "Làm bài"}
+            <ChevronDown size={16} />
+          </button>
+        )}
+      </div>
+      {homework.note && <p>{homework.note}</p>}
+      {homework.lessonPlanId && <LessonHomeworkCard homework={homework} />}
+      {expandable && (
+        <div id={`answer-${homework.id}`} hidden={!open}>
+          <Submission homework={homework} submission={submission} meta={meta} />
+        </div>
+      )}
+    </Card>
   );
+}
+
+function Submission({ homework, submission, meta }) {
+  const { data, mutate, busy, setError } = usePortal();
   const [text, setText] = useState(
     () =>
       meta?.content.text ??
-      (submission?.markedBy ? "" : (submission?.note ?? "")),
+      (submission?.markedBy ? "" : submission?.note ?? ""),
   );
   const [keptIds, setKeptIds] = useState(() => meta?.content.fileIds || []);
   const [files, setFiles] = useState([]);
@@ -672,8 +801,7 @@ function Submission({ homework }) {
   const fileInput = useRef(null);
   const tooManyFiles = keptIds.length + files.length > 10;
   const remoteText =
-    meta?.content.text ??
-    (submission?.markedBy ? "" : (submission?.note ?? ""));
+    meta?.content.text ?? (submission?.markedBy ? "" : submission?.note ?? "");
   const remoteIds = meta?.content.fileIds || [];
   const remoteVersion = JSON.stringify([
     submission?.id,
@@ -784,6 +912,7 @@ function Submission({ homework }) {
               <button
                 type="button"
                 disabled={busy || sending}
+                className="danger"
                 aria-label={`Gỡ tệp ${fileName(id)}`}
                 onClick={() => {
                   dirty.current = true;
@@ -796,16 +925,19 @@ function Submission({ homework }) {
           ))}
           <label>
             Tệp đính kèm (tối đa 10 tệp, 50 MB/tệp)
-            <input
-              ref={fileInput}
-              type="file"
-              multiple
-              disabled={busy || sending}
-              onChange={(e) => {
-                dirty.current = true;
-                setFiles(Array.from(e.target.files));
-              }}
-            />
+            <span className="file-picker">
+              <Paperclip size={16} /> Chọn tệp
+              <input
+                ref={fileInput}
+                type="file"
+                multiple
+                disabled={busy || sending}
+                onChange={(e) => {
+                  dirty.current = true;
+                  setFiles(Array.from(e.target.files));
+                }}
+              />
+            </span>
           </label>
           {files.map((file, index) => (
             <div key={`${file.name}-${index}`}>
@@ -813,6 +945,7 @@ function Submission({ homework }) {
               <button
                 type="button"
                 disabled={busy || sending}
+                className="danger"
                 aria-label={`Gỡ tệp chờ tải ${file.name}`}
                 onClick={() => {
                   dirty.current = true;
@@ -867,8 +1000,8 @@ function Submission({ homework }) {
             {sending
               ? "Đang gửi…"
               : submission
-                ? "Nộp lại bài"
-                : "Gửi bài cho giáo viên"}
+              ? "Nộp lại bài"
+              : "Gửi bài cho giáo viên"}
           </button>
         </form>
       )}
@@ -883,7 +1016,9 @@ function Grading({ rows, studentName }) {
         <Grade
           key={s.id}
           submission={s}
-          title={`${studentName(s.studentId)} · ${data.homework.find((h) => h.id === s.homeworkId)?.title || ""}`}
+          title={`${studentName(s.studentId)} · ${
+            data.homework.find((h) => h.id === s.homeworkId)?.title || ""
+          }`}
         />
       ))}
       {!rows.length && <Empty>Chưa có bài nộp.</Empty>}
@@ -950,6 +1085,14 @@ function Records({ kind, classId, rows, teacher }) {
   const [form, setForm] = useState({});
   const [file, setFile] = useState(null);
   const [questions, setQuestions] = useState([]);
+  const documents =
+    kind === "material"
+      ? data.documents.filter((d) =>
+          data.classDocuments.some(
+            (c) => c.documentId === d.id && (!classId || c.classId === classId),
+          ),
+        )
+      : [];
   const canCreate = teacher || kind === "discussion";
   const quiz = ["quiz", "exam"].includes(kind);
   function edit(r = null) {
@@ -1183,6 +1326,7 @@ function Records({ kind, classId, rows, teacher }) {
                     </label>
                     <button
                       type="button"
+                      className="danger"
                       disabled={questions.length < 2}
                       onClick={() =>
                         setQuestions(questions.filter((_, n) => n !== i))
@@ -1237,12 +1381,19 @@ function Records({ kind, classId, rows, teacher }) {
       <div className="portal-grid">
         {rows.map((r) => (
           <Card key={r.id}>
-            <h2>{r.content.title}</h2>
+            <div className="record-heading">
+              <span className="category-icon">
+                {quiz ? <Layers3 size={20} /> : <BookOpen size={20} />}
+              </span>
+              <h2>{r.content.title}</h2>
+            </div>
             <p className="portal-muted">
               {data.classes.find((c) => c.id === r.classId)?.name} ·{" "}
               {date(r.createdAt)}
               {r.ownerId &&
-                ` · ${data.students.find((s) => s.id === r.ownerId)?.name || ""}`}
+                ` · ${
+                  data.students.find((s) => s.id === r.ownerId)?.name || ""
+                }`}
             </p>
             <p>{r.content.body}</p>
             {r.content.url && (
@@ -1282,6 +1433,7 @@ function Records({ kind, classId, rows, teacher }) {
                 </p>
                 {!teacher && (
                   <button
+                    className="primary"
                     disabled={busy}
                     onClick={async () => {
                       const attempt = await act(`/quizzes/${r.id}/attempts`, {
@@ -1314,6 +1466,7 @@ function Records({ kind, classId, rows, teacher }) {
               <div className="portal-actions">
                 <button onClick={() => edit(r)}>Chỉnh sửa</button>
                 <button
+                  className="danger"
                   disabled={busy}
                   onClick={() => {
                     if (window.confirm("Xóa nội dung này?"))
@@ -1326,22 +1479,19 @@ function Records({ kind, classId, rows, teacher }) {
             )}
           </Card>
         ))}
-        {!rows.length && <Empty />}
-      </div>
-      {kind === "material" &&
-        data.documents
-          .filter((d) =>
-            data.classDocuments.some(
-              (c) =>
-                c.documentId === d.id && (!classId || c.classId === classId),
-            ),
-          )
-          .map((d) => (
-            <Card key={d.id}>
+        {documents.map((d) => (
+          <Card key={`document-${d.id}`}>
+            <div className="record-heading">
+              <span className="category-icon">
+                <FileText size={20} />
+              </span>
               <h2>{d.title}</h2>
-              <FileButton id={d.fileId} />
-            </Card>
-          ))}
+            </div>
+            <FileButton id={d.fileId} />
+          </Card>
+        ))}
+        {!rows.length && !documents.length && <Empty />}
+      </div>
     </>
   );
 }
@@ -1486,7 +1636,7 @@ function Results({ classId }) {
             (v) => v.studentId === s.id && (!classId || v.classId === classId),
           );
           return (
-            <Card key={s.id}>
+            <Card key={s.id} className="results-card">
               <h2>{s.name}</h2>
               <p>
                 Bài học hoàn thành: {completed}/{studentLessons}
@@ -1624,8 +1774,8 @@ function ScoreEditor({ initial, onClose }) {
                 key === "scoreDate"
                   ? "date"
                   : ["score", "maxScore"].includes(key)
-                    ? "number"
-                    : "text"
+                  ? "number"
+                  : "text"
               }
               step="any"
               min={key === "maxScore" ? "0.01" : "0"}

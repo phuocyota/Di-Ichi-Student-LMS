@@ -1,8 +1,9 @@
 .el-list {
   background: white;
   padding: 24px;
-  border: 1px solid #e1e8f4;
-  border-radius: 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
   margin-bottom: 24px;
 }
 .el-list h2 {
@@ -18,8 +19,8 @@
 .el-cards a {
   padding: 18px;
   border-radius: 12px;
-  background: #f5f8ff;
-  border: 1px solid #dbe6fb;
+  background: white;
+  border: 1px solid var(--color-line);
 }
 .el-cards h3 {
   font-weight: 700;
@@ -32,13 +33,18 @@
 }
 .el-cards strong {
   display: block;
-  color: #3768ca;
+  color: var(--color-brand-accent);
   margin-top: 14px;
 }
 .el-player {
   background: #fff;
-  border-radius: 18px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
   padding: 24px;
+}
+.el-player > :is(header, footer, [role="alert"]) > button,
+.el-list button {
+  min-height: var(--control-height);
 }
 .el-player h1 {
   font-size: 24px;
@@ -92,9 +98,9 @@
 }
 .el-player button,
 .el-list button {
-  border: 1px solid #cbd8ef;
-  background: #f4f7ff;
-  color: #3159a0;
+  border: 1px solid var(--color-control);
+  background: white;
+  color: var(--color-brand-ink);
   border-radius: 9px;
   padding: 10px 14px;
 }
@@ -106,8 +112,44 @@
   background: #fff1f2;
   color: #be123c;
 }
-.el-player button:focus-visible,
-.el-cards a:focus-visible {
+.el-player :where(.el-viewport) button:focus-visible {
   outline: 3px solid #8aafff;
   outline-offset: 3px;
+}
+
+/* Keep the embedded lesson controls on their original content palette. */
+.el-player :where(.el-viewport) button {
+  border-color: #cbd8ef;
+  background: #f4f7ff;
+  color: #3159a0;
+}
+.el-player > :is(header, footer, [role="alert"]) > button:disabled {
+  background: var(--color-canvas);
+  opacity: 1;
+}
+.el-player > a:focus-visible,
+.el-player > :is(header, footer, [role="alert"]) > button:focus-visible,
+.el-list button:focus-visible,
+.el-cards a:focus-visible {
+  border-color: var(--color-brand-hover);
+  outline: 3px solid var(--color-brand-focus);
+  outline-offset: 3px;
+}
+
+.el-player > a {
+  color: var(--color-brand-accent);
+}
+.el-cards a:hover,
+.el-list button:hover,
+.el-player > :is(header, footer, [role="alert"]) > button:is(:hover, [aria-pressed="true"]):enabled {
+  background: var(--color-brand-soft);
+}
+.el-player > footer > button:last-child:enabled {
+  background: var(--color-brand);
+  color: var(--color-brand-ink);
+  border-color: var(--color-brand);
+}
+.el-player > footer > button:last-child:hover:enabled {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
 }

@@ -1,17 +1,21 @@
 .portal {
-  color: #1e293b;
+  color: var(--color-copy);
   display: grid;
   /* Cột co theo màn hình; tránh select/tiêu đề dài kéo giãn trang trên mobile. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 24px;
+}
+.portal :is(h1, h2, h3) {
+  color: var(--color-brand-ink);
+  overflow-wrap: anywhere;
 }
 .portal h1 {
-  font-size: 1.8rem;
-  font-weight: 850;
+  font-size: clamp(1.5rem, 4vw, 1.75rem);
+  font-weight: 700;
 }
 .portal h2 {
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 .portal p {
   line-height: 1.7;
@@ -20,36 +24,39 @@
 .portal-toolbar,
 .portal-actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
   flex-wrap: wrap;
 }
 .portal button,
 .portal-status button {
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
+  background: white;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-control);
   border-radius: 12px;
   padding: 9px 15px;
-  font-weight: 700;
-  color: #9a3412;
+  font-weight: 600;
+  color: var(--color-brand-ink);
   cursor: pointer;
 }
 .portal button.primary {
-  background: #ea580c;
-  color: white;
-  border-color: #ea580c;
+  background: var(--color-brand);
+  color: var(--color-brand-ink);
+  border-color: var(--color-brand);
 }
 .portal button:disabled {
-  opacity: 0.5;
+  background: var(--color-canvas);
+  border-color: var(--color-line);
+  color: #475569;
   cursor: wait;
 }
 .portal input,
 .portal select,
 .portal textarea {
   background: white;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-control);
   border-radius: 10px;
-  padding: 10px;
+  padding: 10px 12px;
   width: 100%;
   min-width: 0;
 }
@@ -57,7 +64,7 @@
   display: grid;
   gap: 6px;
   font-size: 0.9rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 .portal textarea {
   min-height: 100px;
@@ -69,25 +76,29 @@
 }
 .portal-card {
   background: white;
-  border: 1px solid #ffedd5;
-  border-radius: 20px;
-  padding: 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 12px;
   align-content: start;
-  box-shadow: 0 5px 15px #9a341205;
+  box-shadow: var(--shadow-card);
 }
 .portal-muted {
-  color: #64748b;
+  color: var(--color-muted);
   font-size: 0.9rem;
 }
 .portal-empty,
 .portal-loading {
-  padding: 35px;
+  padding: 32px 16px;
+  border: 1px solid var(--color-line);
   text-align: center;
-  color: #64748b;
+  color: #475569;
   background: white;
-  border-radius: 18px;
+  border-radius: 16px;
 }
 .portal-error {
   background: #fef2f2;
@@ -105,12 +116,12 @@
 }
 .portal-stat {
   font-size: 2rem;
-  font-weight: 850;
-  color: #ea580c;
+  font-weight: 600;
+  color: var(--color-brand-ink);
 }
 .portal form {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 .portal-table {
   overflow: auto;
@@ -122,16 +133,31 @@
 }
 .portal td,
 .portal th {
-  padding: 12px;
-  border-bottom: 1px solid #f1f5f9;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+.portal th {
+  background: var(--color-canvas);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.portal tbody tr:hover {
+  background: var(--color-brand-soft);
+}
+.portal tbody tr:last-child td {
+  border-bottom: none;
 }
 .portal a {
-  color: #c2410c;
+  color: var(--color-brand-accent);
   text-decoration: underline;
 }
 .portal progress {
   width: 100%;
-  accent-color: #ea580c;
+  appearance: none;
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-line);
 }
 .portal input[type="radio"],
 .portal input[type="checkbox"] {
@@ -140,9 +166,9 @@
 .portal-option {
   display: flex !important;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 12px;
-  background: #fff7ed;
+  background: var(--color-canvas);
   border-radius: 12px;
 }
 .portal .portal-toolbar input,
@@ -151,6 +177,182 @@
   max-width: 100%;
 }
 
-.portal-realtime { display: flex; align-items: center; gap: 7px; margin: 8px 16px; font-size: 11px; color: #64748b; }
+.portal-realtime { display: flex; align-items: center; gap: 7px; max-width: 80rem; margin: 8px auto; padding-inline: clamp(16px, 3vw, 32px); font-size: 12px; color: #475569; }
 .portal-realtime::before { content: ''; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #eab308; }
 .portal-realtime.is-live::before { background: #10b981; }
+
+.portal button:where(:not(.lesson-planner *)):hover:enabled,
+.portal-status button:hover:enabled {
+  background: var(--color-brand-soft);
+}
+.portal-option:has(input:checked) {
+  background: var(--color-brand-selected);
+}
+.portal button.primary:hover:enabled {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+}
+.portal button.danger,
+.portal button.danger:hover:enabled {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+.portal :is(input, select, textarea, button):focus-visible,
+.portal-status button:focus-visible {
+  border-color: var(--color-brand-hover);
+}
+
+.portal input::placeholder,
+.lesson-library input::placeholder {
+  color: #475569;
+}
+
+header.portal-toolbar {
+  justify-content: space-between;
+}
+.portal :is(input:not([type="checkbox"], [type="radio"]), select) {
+  min-height: var(--control-height);
+}
+.portal :is(input, select, textarea):focus {
+  border-color: var(--color-brand-hover);
+  outline: 3px solid var(--color-brand-focus);
+}
+@media (min-width: 768px) {
+  .portal-profile {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+  .portal-profile > .portal {
+    display: contents;
+  }
+  .portal-profile .portal-toolbar {
+    grid-column: 1 / -1;
+  }
+  .portal-profile button.primary {
+    justify-self: start;
+    padding-inline: 24px;
+  }
+}
+@media (max-width: 640px) {
+  .portal {
+    gap: 16px;
+  }
+  .portal-card {
+    padding: 16px;
+  }
+  .portal .portal-toolbar :is(input, select) {
+    width: 100%;
+  }
+
+}
+.portal-actions {
+  gap: 8px;
+}
+.portal-actions button {
+  padding-inline: 12px;
+  font-size: 14px;
+}
+
+.portal-toolbar.surface-card { padding: 16px; }
+.portal .portal-toolbar.surface-card :is(input, select) { flex: 1 1 220px; min-width: 0; }
+.portal .portal-toolbar.surface-card select { flex-grow: .5; }
+.portal-toolbar button, .summary-line, .summary-date, .homework-summary,
+.record-heading, .course-summary button, .homework-summary button, .file-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.portal-toolbar button, .portal-card button { font-size: 14px; }
+.portal-toolbar h1 { flex: 1; line-height: 1.25; letter-spacing: -.025em; }
+.portal .portal-card { font-size: 15px; }
+.portal-card h2 { line-height: 1.4; }
+.portal-card :is(p, div):empty { display: none; }
+.summary-line { justify-content: space-between; }
+.summary-date { font-size: 14px; color: #475569; }
+.category-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 12px;
+}
+.portal-card:nth-child(3n+2) .category-icon { background: #f5f3ff; color: #6d28d9; }
+.portal-card:nth-child(3n) .category-icon { background: #ecfdf5; color: #047857; }
+.status-chip {
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #475569;
+}
+.status-chip[data-tone="active"] { color: #047857; background: #ecfdf5; }
+.status-chip[data-tone="upcoming"] { color: #1d4ed8; background: #eff6ff; }
+.status-chip[data-tone="full"] { color: #6d28d9; background: #f5f3ff; }
+.status-chip[data-tone="late"] { color: #b91c1c; background: #fef2f2; }
+.status-chip[data-tone="pending"] { color: #92400e; background: #fff7ed; }
+.course-summary { display: flex; flex-direction: column; }
+.course-summary button { align-self: start; margin-top: auto; }
+.course-summary h2 { margin-bottom: 4px; }
+.course-detail .course-summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+.course-detail .course-summary .summary-line { gap: 12px; }
+.course-detail .course-summary button { grid-column: 3; grid-row: 1; }
+.course-detail .course-summary .summary-date { grid-column: 1 / -1; }
+.homework-list { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.homework-list > .portal-card { padding: 18px 20px; }
+.homework-summary { gap: 16px; }
+.homework-summary > div { flex: 1; }
+.homework-summary h2 { font-size: 17px; }
+.homework-summary p { font-size: 14px; color: var(--color-muted); }
+.homework-summary button[aria-expanded=true] svg { transform: rotate(180deg); }
+.homework-list form, .results-card > :is(p, div):nth-child(n+4) {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+}
+.homework-list form { margin-top: 12px; }
+.homework-list form button.primary { justify-self: start; }
+.homework-list form textarea { font-weight: 400; }
+.file-picker {
+  position: relative;
+  justify-self: start;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  padding: 8px 16px;
+  min-height: var(--control-height);
+  overflow: hidden;
+}
+.file-picker input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
+.file-picker:focus-within { outline: 3px solid var(--color-brand-focus); border-color: var(--color-brand-hover); }
+.file-picker:hover { background: var(--color-brand-soft); }
+.portal .record-heading { gap: 12px; }
+.portal .record-heading h2 { font-size: 17px; }
+.student-popover.overview-notifications { --ov-line: var(--color-line); --ov-ink: var(--color-brand-ink); }
+.overview-notifications > .portal-card h2 { font-size: 15px; }
+.portal .class-tabs button.primary { background: var(--color-brand-soft); color: var(--color-brand-accent); }
+@media (max-width: 1150px) {
+  .homework-summary { flex-wrap: wrap; gap: 10px; }
+  .homework-summary > div { flex-basis: calc(100% - 52px); }
+  .homework-summary button { margin-left: auto; }
+}
+@media (max-width: 700px) {
+  .course-detail .course-summary { display: flex; align-items: stretch; }
+  .homework-list > .portal-card { padding: 16px; }
+  .homework-summary .summary-date { width: 100%; }
+  .portal .portal-toolbar.surface-card select { flex-grow: 1; }
+  .portal-toolbar button { padding-inline: 10px; }
+}
+
+.portal progress::-webkit-progress-bar { background: var(--color-line); }
+.portal progress::-webkit-progress-value { background: var(--color-brand); }
+.portal progress::-moz-progress-bar { background: var(--color-brand); }
+.portal progress[value="100"]::-webkit-progress-value { background: #059669; }
+.portal progress[value="100"]::-moz-progress-bar { background: #059669; }
+.homework-list > .portal-card > .portal-card { border: 0; box-shadow: none; padding: 0; gap: 4px; }

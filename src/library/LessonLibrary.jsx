@@ -1,3 +1,4 @@
+import { BookOpen } from "lucide-react"
 import { useResourceUpdates } from '../services/realtime.js';
 import React, { useEffect, useRef, useState } from 'react'
 import { libraryRequest } from '../services/libraryApi.js'
@@ -96,7 +97,7 @@ export default function LessonLibrary({ manage = false }) {
       <p className="ll-count">{total} bài giảng</p>
       {!items.length ? <div className="ll-empty"><h2>Chưa có bài giảng</h2><p>{canManage ? 'Thêm bài giảng đầu tiên hoặc thay đổi bộ lọc.' : 'Nội dung sẽ xuất hiện khi quản trị xuất bản và cấp quyền cho lớp của bạn.'}</p></div> :
         <div className="ll-grid">{items.map(item => <button disabled={busy} className="ll-card" key={item.id} onClick={() => open(item)}>
-          <div className="ll-cover"><span aria-hidden="true">▤</span><span>{item.subject || 'Bài giảng'}</span></div>
+          <div className="ll-cover"><BookOpen size={24} aria-hidden /><span>{item.subject || 'Bài giảng'}</span></div>
           <div className="ll-card-body"><span className={'ll-badge ll-' + item.status}>{statuses[item.status]}</span><h2>{item.title}</h2><p>{item.description || 'Chưa có mô tả'}</p><div className="ll-tags">{[item.grade, item.topic].filter(Boolean).map((v,i) => <span key={i}>{v}</span>)}</div><small>{item.assets?.length || 0} tệp / liên kết · Xem bài giảng →</small></div>
         </button>)}</div>}
       {total > 12 && <div className="ll-pages"><button disabled={query.page <= 1} onClick={() => setQuery({ ...query, page: query.page - 1 })}>Trang trước</button><span>Trang {query.page} / {Math.max(1, Math.ceil(total / 12))}</span><button disabled={query.page * 12 >= total} onClick={() => setQuery({ ...query, page: query.page + 1 })}>Trang sau</button></div>}

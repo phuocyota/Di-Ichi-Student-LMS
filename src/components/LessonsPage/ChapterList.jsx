@@ -10,8 +10,8 @@ function ChapterList() {
       <SectionTitle icon={BookOpen} title="Danh sách chương" />
       <div className="mt-5 space-y-4">
         {lessons.map((chapter, chapterIndex) => (
-          <div key={chapter.chapter} className="rounded-3xl bg-orange-50 p-4">
-            <h3 className="text-lg font-black text-slate-900">{chapter.chapter}</h3>
+          <div key={chapter.chapter} className="rounded-3xl bg-brand-soft p-4">
+            <h3 className="text-lg font-black text-brand-ink">{chapter.chapter}</h3>
             <div className="mt-3 space-y-2">
               {chapter.items.map((lesson, lessonIndex) => (
                 <LessonItem key={lesson} lesson={lesson} active={chapterIndex === 1 && lessonIndex === 0} />

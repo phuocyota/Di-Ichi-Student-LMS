@@ -6,7 +6,7 @@ function HeroBanner() {
   const featuredCourse = getFeaturedCourse();
 
   return (
-    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#F97316] via-[#FDBA74] to-[#2563EB] p-6 text-white shadow-xl shadow-orange-200 sm:p-8">
+    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-selected via-brand to-brand-hover p-6 text-brand-ink shadow-xl shadow-brand/15 sm:p-8">
       <div className="grid items-center gap-6 md:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-5">
           <div className="inline-flex items-center gap-2 rounded-3xl bg-white/20 px-4 py-2 text-sm font-black backdrop-blur">
@@ -15,9 +15,9 @@ function HeroBanner() {
           </div>
           <div>
             <h2 className="text-3xl font-black leading-tight sm:text-5xl">Học tiếng Anh vui hơn mỗi ngày</h2>
-            <p className="mt-3 max-w-xl text-base font-semibold text-white/90 sm:text-lg">Tiếp tục {featuredCourse.title}, hoàn thành bài tập và mở khóa thành tích mới.</p>
+            <p className="mt-3 max-w-xl text-base font-semibold text-brand-ink/90 sm:text-lg">Tiếp tục {featuredCourse.title}, hoàn thành bài tập và mở khóa thành tích mới.</p>
           </div>
-          <NavLink to={`/courses/${featuredCourse.id}`} className="inline-flex rounded-3xl bg-white px-6 py-4 text-lg font-black text-[#F97316] shadow-lg transition hover:-translate-y-1">
+          <NavLink to={`/courses/${featuredCourse.id}`} className="inline-flex rounded-3xl brand-primary px-6 py-4 text-lg font-black shadow-lg transition hover:-translate-y-1">
             Bắt đầu học ngay
           </NavLink>
         </div>

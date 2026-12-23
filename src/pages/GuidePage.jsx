@@ -10,7 +10,7 @@ export const guideSections = [
     action: "Đổi mật khẩu",
     steps: [
       "Đăng nhập bằng tài khoản trung tâm cấp cho em.",
-      "Bấm \"Đổi mật khẩu\" ở thanh trên cùng để đặt mật khẩu mới.",
+      "Bấm \"Đổi mật khẩu\" ở góc trên bên phải hoặc trong menu trên điện thoại để đặt mật khẩu mới.",
       "Bấm \"Đăng xuất\" khi dùng máy chung. Nếu phiên đăng nhập hết hạn, hệ thống tự đưa em về trang đăng nhập.",
     ],
   },
@@ -21,8 +21,8 @@ export const guideSections = [
     action: "Về trang chủ",
     steps: [
       "Trang chủ hiển thị tổng quan học tập, lịch học sắp tới và thông báo mới.",
-      "Số trong mục \"Thông báo\" ở thanh trên cùng là số thông báo chưa đọc.",
-      "Bấm vào thông báo để đánh dấu đã đọc, bấm \"Xem tất cả thông báo\" để xem toàn bộ.",
+      "Số trên biểu tượng chuông là số thông báo chưa đọc.",
+      "Bấm “Đánh dấu đã đọc” sau khi xem, bấm \"Xem tất cả thông báo\" để xem toàn bộ.",
     ],
   },
   {
@@ -31,7 +31,7 @@ export const guideSections = [
     path: "/courses",
     action: "Mở Khóa học",
     steps: [
-      "Vào mục \"Khóa học\" ở thanh dưới cùng để xem các lớp em đang học.",
+      "Vào mục \"Khóa học\" ở thanh bên trái hoặc cuối màn hình điện thoại để xem các lớp em đang học.",
       "Bấm \"Xem lớp\" để mở bài học, bài tập, quiz, tài liệu, thảo luận và tiến độ của riêng lớp đó.",
     ],
   },
@@ -44,7 +44,7 @@ export const guideSections = [
       "Mục \"Học bài\" gồm giáo án giáo viên chia sẻ cho lớp và các bài e-learning được giao.",
       "Mở giáo án để xem slide và làm các hoạt động; câu trả lời được gửi cho giáo viên.",
       "Bài e-learning em có thể tự học theo tốc độ của mình.",
-      "\"Thư viện bài giảng\" ở thanh trên cùng chứa học liệu dùng chung cho lớp của em.",
+      "\"Thư viện bài giảng\" ở thanh bên trái hoặc trong menu trên điện thoại chứa học liệu dùng chung cho lớp của em.",
     ],
   },
   {
@@ -54,7 +54,7 @@ export const guideSections = [
     action: "Mở Bài tập",
     steps: [
       "Vào mục \"Bài tập\", chú ý hạn nộp ghi trên từng bài.",
-      "Nhập bài làm và/hoặc chọn tệp đính kèm (tối đa 10 tệp mỗi bài). Bấm \"Gỡ tệp\" nếu chọn nhầm.",
+      "Bấm “Làm bài”, nhập bài làm và/hoặc chọn tệp đính kèm (tối đa 10 tệp mỗi bài). Bấm \"Gỡ tệp\" nếu chọn nhầm.",
       "Bấm \"Gửi bài cho giáo viên\". Muốn sửa thì nộp lại bằng nút \"Nộp lại bài\".",
       "Nếu bài nộp bị thay đổi ở máy khác, hệ thống giữ bản nháp và hỏi em muốn dùng bản nào.",
     ],
@@ -109,13 +109,13 @@ export default function GuidePage() {
     >
       <nav
         aria-label="Mục lục hướng dẫn"
-        className="flex flex-wrap gap-2 rounded-3xl bg-white p-4 shadow-sm"
+        className="flex flex-wrap gap-2 surface-card p-4"
       >
         {guideSections.map((section, index) => (
           <a
             key={section.id}
             href={`#${section.id}`}
-            className="rounded-full bg-orange-50 px-4 py-2 text-sm font-bold text-orange-700 hover:bg-orange-100"
+            className="inline-flex items-center brand-secondary text-sm"
           >
             {index + 1}. {section.title}
           </a>
@@ -128,13 +128,13 @@ export default function GuidePage() {
             key={section.id}
             id={section.id}
             aria-labelledby={`${section.id}-title`}
-            className="scroll-mt-24 rounded-3xl border border-orange-100 bg-white p-5 shadow-sm"
+            className="scroll-mt-24 surface-card p-6"
           >
             <h3
               id={`${section.id}-title`}
-              className="flex items-center gap-3 text-xl font-black text-slate-900"
+              className="flex items-center gap-3 text-xl font-semibold text-brand-ink"
             >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-orange-100 text-base text-orange-700">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-slate-100 text-base text-copy">
                 {index + 1}
               </span>
               {section.title}
@@ -146,7 +146,7 @@ export default function GuidePage() {
             </ol>
             <Link
               to={section.path}
-              className="mt-4 inline-block rounded-2xl bg-[#F97316] px-4 py-2 text-sm font-black text-white hover:bg-orange-600"
+              className="mt-4 inline-flex items-center brand-secondary text-sm"
             >
               {section.action} →
             </Link>
@@ -156,9 +156,9 @@ export default function GuidePage() {
 
       <section
         aria-labelledby="meo-title"
-        className="rounded-3xl bg-orange-50 p-5"
+        className="surface-card p-6"
       >
-        <h3 id="meo-title" className="text-xl font-black text-slate-900">
+        <h3 id="meo-title" className="text-xl font-semibold text-brand-ink">
           Mẹo nhỏ
         </h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-600">
