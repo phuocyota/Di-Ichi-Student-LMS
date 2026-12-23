@@ -249,7 +249,7 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError, effect
                 onClick={toggleHand}
                 disabled={!connected}
                 aria-pressed={handRaised}
-                className={`live-tool-button flex items-center gap-2 rounded-xl px-4 py-3 font-black ${handRaised ? 'bg-brand text-brand-ink' : 'bg-slate-700'}`}
+                className={`live-tool-button flex items-center gap-2 rounded-xl px-4 py-3 font-black ${handRaised ? 'bg-brand text-white' : 'bg-slate-700'}`}
               >
                 <Hand className="h-5 w-5" />
                 {handRaised ? 'Hạ tay' : 'Giơ tay'}

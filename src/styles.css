@@ -7,14 +7,14 @@
   --color-copy: #334155;
   --color-muted: #64748b;
   --shadow-card: 0 1px 2px rgb(7 20 43 / 4%), 0 4px 16px rgb(7 20 43 / 4%);
-  --color-brand: #fac800;
-  --color-brand-hover: #edb200;
+  --color-brand: #f54900;
+  --color-brand-hover: #d63f00;
   --color-brand-ink: #07142b;
-  --color-brand-accent: #874b00;
-  --color-brand-soft: #fefce8;
-  --color-brand-selected: #fef9c2;
-  --color-brand-border: #ffe02a;
-  --color-brand-focus: rgb(237 178 0 / 45%);
+  --color-brand-accent: #b93600;
+  --color-brand-soft: #fff7ed;
+  --color-brand-selected: #ffedd5;
+  --color-brand-border: #fed7aa;
+  --color-brand-focus: rgb(255 105 0 / 35%);
 }
 
 @layer base {
@@ -42,7 +42,7 @@
   }
   .brand-primary {
     background-color: var(--color-brand);
-    color: var(--color-brand-ink);
+    color: #fff;
   }
   .brand-primary:hover:not(:disabled) {
     background-color: var(--color-brand-hover);
@@ -154,7 +154,7 @@ a {
   line-height: 18px;
   border-radius: 12px;
   background: var(--color-brand);
-  color: var(--color-brand-ink);
+  color: #fff;
   font-size: 11px;
   font-weight: 700;
 }

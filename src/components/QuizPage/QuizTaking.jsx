@@ -75,7 +75,7 @@ function QuizTaking({ quiz }) {
                   key={question.id}
                   type="button"
                   onClick={() => setActiveQuestionId(question.id)}
-                  className={`grid h-11 place-items-center rounded-3xl font-black ${active ? 'bg-brand text-brand-ink' : answered ? 'bg-green-50 text-[#22C55E]' : 'bg-slate-100 text-slate-500'}`}
+                  className={`grid h-11 place-items-center rounded-3xl font-black ${active ? 'bg-brand text-white' : answered ? 'bg-green-50 text-[#22C55E]' : 'bg-slate-100 text-slate-500'}`}
                 >
                   {index + 1}
                 </button>
@@ -103,7 +103,7 @@ function QuizTaking({ quiz }) {
                   onClick={() => handleAnswer(activeQuestion.id, option)}
                   className={`flex w-full items-center gap-4 rounded-3xl p-4 text-left font-bold transition ${selected ? 'bg-brand-soft ring-2 ring-brand' : 'bg-slate-50 hover:bg-brand-soft'}`}
                 >
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-3xl font-black ${selected ? 'bg-brand text-brand-ink' : 'bg-white text-slate-500'}`}>
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-3xl font-black ${selected ? 'bg-brand text-white' : 'bg-white text-slate-500'}`}>
                     {String.fromCharCode(65 + index)}
                   </span>
                   <span className="text-slate-700">{option}</span>

@@ -41,7 +41,7 @@ function TodayAndAchievements() {
         <div className="mt-5 flex gap-4 overflow-x-auto pb-2 hide-scrollbar">
           {highlightedBadges.map((badge, index) => (
             <div key={badge.id} className="min-w-48 rounded-3xl bg-gradient-to-br from-brand-soft to-white p-4 shadow-sm">
-              <div className="grid h-14 w-14 place-items-center rounded-3xl bg-brand text-brand-ink">
+              <div className="grid h-14 w-14 place-items-center rounded-3xl bg-brand text-white">
                 <Medal className="h-8 w-8" />
               </div>
               <h4 className="mt-4 text-lg font-black">{badge.title}</h4>

@@ -5,6 +5,7 @@ import '@livekit/components-styles';
 import App from './App.jsx';
 import './styles.css';
 import './motion.css';
+import './colors.css';
 import { consumeSsoHandoff } from './services/ssoHandoff.js';
 
 consumeSsoHandoff();

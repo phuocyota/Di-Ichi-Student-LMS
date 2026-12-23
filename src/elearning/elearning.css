@@ -146,7 +146,7 @@
 }
 .el-player > footer > button:last-child:enabled {
   background: var(--color-brand);
-  color: var(--color-brand-ink);
+  color: #fff;
   border-color: var(--color-brand);
 }
 .el-player > footer > button:last-child:hover:enabled {

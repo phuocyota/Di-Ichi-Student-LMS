@@ -41,7 +41,7 @@
 }
 .portal button.primary {
   background: var(--color-brand);
-  color: var(--color-brand-ink);
+  color: #fff;
   border-color: var(--color-brand);
 }
 .portal button:disabled {

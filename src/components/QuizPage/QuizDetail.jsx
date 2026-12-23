@@ -32,7 +32,7 @@ function QuizDetail({ quiz }) {
               <h2 className="mt-2 text-3xl font-black leading-tight text-brand-ink sm:text-5xl">{quiz.title}</h2>
               <p className="mt-4 max-w-2xl text-base font-semibold leading-7 text-slate-600">{quiz.description}</p>
             </div>
-            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl bg-brand text-brand-ink shadow-lg shadow-brand/15">
+            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl bg-brand text-white shadow-lg shadow-brand/15">
               <BadgeCheck className="h-11 w-11" />
             </div>
           </div>

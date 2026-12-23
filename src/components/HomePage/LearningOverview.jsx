@@ -30,7 +30,7 @@ function LearningOverview() {
             <p className="text-sm font-black uppercase text-brand-accent">Điểm thưởng</p>
             <h3 className="text-3xl font-black">{stats.xp} XP</h3>
           </div>
-          <div className="grid h-16 w-16 place-items-center rounded-3xl bg-brand text-brand-ink shadow-lg shadow-brand/15">
+          <div className="grid h-16 w-16 place-items-center rounded-3xl bg-brand text-white shadow-lg shadow-brand/15">
             <Flame className="h-9 w-9" />
           </div>
         </div>
