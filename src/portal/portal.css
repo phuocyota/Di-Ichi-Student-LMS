@@ -14,7 +14,7 @@
   font-weight: 700;
 }
 .portal h2 {
-  font-size: 1.15rem;
+  font-size: 20px;
   font-weight: 600;
 }
 .portal p {
@@ -63,7 +63,7 @@
 .portal label {
   display: grid;
   gap: 6px;
-  font-size: 0.9rem;
+  font-size: 16px;
   font-weight: 600;
 }
 .portal textarea {
@@ -89,7 +89,7 @@
 }
 .portal-muted {
   color: var(--color-muted);
-  font-size: 0.9rem;
+  font-size: 16px;
 }
 .portal-empty,
 .portal-loading {
@@ -138,7 +138,7 @@
 }
 .portal th {
   background: var(--color-canvas);
-  font-size: 0.875rem;
+  font-size: 16px;
   font-weight: 600;
 }
 .portal tbody tr:hover {
@@ -177,9 +177,13 @@
   max-width: 100%;
 }
 
-.portal-realtime { display: flex; align-items: center; gap: 7px; max-width: 80rem; margin: 8px auto; padding-inline: clamp(16px, 3vw, 32px); font-size: 12px; color: #475569; }
-.portal-realtime::before { content: ''; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #eab308; }
-.portal-realtime.is-live::before { background: #10b981; }
+/* Đồng bộ bình thường thì không hiện gì (chỉ trình đọc màn hình đọc được); mất kết nối mới hiện nhãn nổi. */
+.portal-realtime:is(.is-live, .is-connecting) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.portal-realtime:not(.is-live, .is-connecting) { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid #fed7aa; border-radius: 999px; background: #fff; box-shadow: 0 6px 20px rgb(7 20 43 / .12); color: #475569; font-size: 14px; font-weight: 500; pointer-events: none; }
+.portal-realtime::before { content: ''; width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: #ff6900; }
+@media (max-width: 1023px) {
+  .portal-realtime:not(.is-live, .is-connecting) { right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
 
 .portal button:where(:not(.lesson-planner *)):hover:enabled,
 .portal-status button:hover:enabled {
@@ -251,7 +255,7 @@ header.portal-toolbar {
 }
 .portal-actions button {
   padding-inline: 12px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .portal-toolbar.surface-card { padding: 16px; }
@@ -263,13 +267,13 @@ header.portal-toolbar {
   align-items: center;
   gap: 8px;
 }
-.portal-toolbar button, .portal-card button { font-size: 14px; }
-.portal-toolbar h1 { flex: 1; line-height: 1.25; letter-spacing: -.025em; }
-.portal .portal-card { font-size: 15px; }
+.portal-toolbar button, .portal-card button { font-size: 16px; }
+.portal-toolbar h1 { flex: 1; line-height: 1.25; letter-spacing: normal; }
+.portal .portal-card { font-size: 16px; }
 .portal-card h2 { line-height: 1.4; }
 .portal-card :is(p, div):empty { display: none; }
 .summary-line { justify-content: space-between; }
-.summary-date { font-size: 14px; color: #475569; }
+.summary-date { font-size: 16px; color: #475569; }
 .category-icon {
   display: inline-grid;
   flex: none;
@@ -285,7 +289,7 @@ header.portal-toolbar {
 .status-chip {
   padding: 5px 10px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   background: #f1f5f9;
   color: #475569;
@@ -310,8 +314,8 @@ header.portal-toolbar {
 .homework-list > .portal-card { padding: 18px 20px; }
 .homework-summary { gap: 16px; }
 .homework-summary > div { flex: 1; }
-.homework-summary h2 { font-size: 17px; }
-.homework-summary p { font-size: 14px; color: var(--color-muted); }
+.homework-summary h2 { font-size: 18px; }
+.homework-summary p { font-size: 16px; color: var(--color-muted); }
 .homework-summary button[aria-expanded=true] svg { transform: rotate(180deg); }
 .homework-list form, .results-card > :is(p, div):nth-child(n+4) {
   padding-top: 12px;
@@ -333,9 +337,9 @@ header.portal-toolbar {
 .file-picker:focus-within { outline: 3px solid var(--color-brand-focus); border-color: var(--color-brand-hover); }
 .file-picker:hover { background: var(--color-brand-soft); }
 .portal .record-heading { gap: 12px; }
-.portal .record-heading h2 { font-size: 17px; }
+.portal .record-heading h2 { font-size: 18px; }
 .student-popover.overview-notifications { --ov-line: var(--color-line); --ov-ink: var(--color-brand-ink); }
-.overview-notifications > .portal-card h2 { font-size: 15px; }
+.overview-notifications > .portal-card h2 { font-size: 16px; }
 .portal .class-tabs button.primary { background: var(--color-brand-soft); color: var(--color-brand-accent); }
 @media (max-width: 1150px) {
   .homework-summary { flex-wrap: wrap; gap: 10px; }

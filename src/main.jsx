@@ -6,6 +6,7 @@ import App from './App.jsx';
 import './styles.css';
 import './motion.css';
 import './colors.css';
+import './typography.css';
 import { consumeSsoHandoff } from './services/ssoHandoff.js';
 
 consumeSsoHandoff();

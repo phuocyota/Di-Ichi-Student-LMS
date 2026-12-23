@@ -39,7 +39,7 @@
   gap: 16px;
 }
 .student-overview .overview-eyebrow {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 1.7px;
   color: var(--color-muted);
@@ -47,7 +47,7 @@
 }
 .student-overview h1 {
   font-size: 28px;
-  letter-spacing: -1px;
+  letter-spacing: normal;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -59,7 +59,7 @@
   background: white;
   border-radius: 10px;
   padding: 10px 14px;
-  font-size: 14px;
+  font-size: 16px;
   white-space: nowrap;
   color: var(--ov-ink);
 }
@@ -92,7 +92,7 @@
   display: inline-flex;
   gap: 7px;
   align-items: center;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 650;
   color: var(--color-brand-accent);
   margin-bottom: 17px;
@@ -107,17 +107,17 @@
   font-size: 32px;
   font-weight: 700;
   line-height: 1.3;
-  letter-spacing: -1px;
+  letter-spacing: normal;
   margin-bottom: 12px;
 }
 .overview-wave {
   color: var(--color-brand-accent);
-  font-size: 25px;
+  font-size: 28px;
 }
 .student-overview .overview-welcome p {
   color: var(--color-copy);
   line-height: 1.8;
-  font-size: 13px;
+  font-size: 15px;
 }
 .overview-welcome-actions {
   display: flex;
@@ -137,7 +137,7 @@
   padding: 12px 18px;
   border-radius: 10px;
   box-shadow: 0 1px 2px rgb(7 20 43 / 8%);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 650;
 }
 .overview-secondary-link {
@@ -155,7 +155,7 @@
   align-items: center;
   gap: 6px;
   color: var(--color-brand-accent) !important;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 650;
   white-space: nowrap;
   min-height: var(--control-height);
@@ -208,7 +208,7 @@
   border-radius: 5px 0 0 5px;
 }
 .overview-art-label {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-brand-accent);
   letter-spacing: 1.8px;
   line-height: 1.8;
@@ -219,7 +219,7 @@
   font-size: 19px;
   line-height: 1.25;
   margin-top: 10px;
-  letter-spacing: -0.4px;
+  letter-spacing: normal;
 }
 .overview-art-lines {
   position: absolute;
@@ -300,14 +300,14 @@
   background: #f2eef8;
 }
 .overview-stat strong {
-  font-size: 25px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.6px;
+  letter-spacing: normal;
 }
 .student-overview .overview-stat p {
   color: var(--ov-muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.5;
   margin-top: 4px;
 }
@@ -331,9 +331,9 @@
   overflow: hidden;
 }
 .student-overview .overview-panel h2 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.4px;
+  letter-spacing: normal;
 }
 .overview-section-heading {
   margin-bottom: 21px;
@@ -371,12 +371,12 @@
   background: var(--color-brand-selected);
 }
 .overview-date-chip span {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
 .overview-date-chip strong {
-  font-size: 25px;
+  font-size: 28px;
   line-height: 1.3;
   font-weight: 700;
 }
@@ -385,11 +385,11 @@
   flex: 1;
 }
 .overview-session-label {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-brand-accent);
 }
 .student-overview h3 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -399,7 +399,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--ov-muted);
   margin-top: 5px;
 }
@@ -436,10 +436,10 @@
   flex-shrink: 0;
 }
 .student-overview .overview-shortcut h3 {
-  font-size: 14px;
+  font-size: 16px;
 }
 .student-overview .overview-shortcut p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ov-muted);
   line-height: 1.5;
   margin-top: 3px;
@@ -451,7 +451,7 @@
   min-width: 27px;
   padding: 5px 8px;
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 .overview-homework-list {
@@ -491,14 +491,14 @@
 }
 .overview-item-caption {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .student-overview .overview-homework-item h3 {
   margin: 3px 0 6px;
 }
 .student-overview .overview-homework-item p {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .student-overview .overview-homework-item p.is-overdue {
   color: #9b4630;
@@ -511,7 +511,7 @@
   border-top: 1px solid var(--ov-line);
   margin: 8px -24px -24px;
   padding: 15px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 650;
   color: var(--color-brand-accent) !important;
   background: var(--color-canvas);
@@ -527,12 +527,12 @@
 }
 .student-overview .overview-empty h3 {
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 .student-overview .overview-empty p {
   color: var(--color-muted);
   max-width: 280px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .overview-empty.is-small {
@@ -551,15 +551,15 @@
   gap: 7px;
 }
 .overview-notifications > .portal-card h2 {
-  font-size: 12px;
+  font-size: 14px;
 }
 .overview-notifications .portal-card p {
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 .overview-notifications .portal-muted {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .overview-notifications button {
   border: 0;
@@ -568,13 +568,13 @@
   color: var(--ov-ink);
   border-radius: 7px;
   padding: 7px 10px;
-  font-size: 12px;
+  font-size: 14px;
   justify-self: start;
 }
 .overview-notifications .portal-empty {
   padding: 18px 8px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 @media (min-width: 1400px) {
   .student-overview {
@@ -623,7 +623,7 @@
     border-radius: 16px;
   }
   .student-overview .overview-welcome h2 {
-    font-size: 26px;
+    font-size: 28px;
   }
   .overview-book-art {
     display: none;
@@ -691,7 +691,7 @@
     gap: 10px;
   }
   .student-overview .overview-panel h2 {
-    font-size: 16px;
+    font-size: 17px;
   }
   .overview-session-symbol {
     display: none;

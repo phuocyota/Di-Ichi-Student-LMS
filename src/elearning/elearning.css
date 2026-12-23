@@ -7,7 +7,7 @@
   margin-bottom: 24px;
 }
 .el-list h2 {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   margin-bottom: 14px;
 }
@@ -28,7 +28,7 @@
 }
 .el-cards span,
 .el-cards p {
-  font-size: 13px;
+  font-size: 15px;
   color: #64748b;
 }
 .el-cards strong {
@@ -47,7 +47,7 @@
   min-height: var(--control-height);
 }
 .el-player h1 {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
 }
 .el-player header {
