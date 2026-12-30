@@ -42,19 +42,14 @@ export function useEffectsPreferences() {
   return { selection, customImage, update, chooseCustom };
 }
 
-export function useCameraEffects({ preferences, track, preview = false, faceAllowed = true, faceDenied = false }) {
+export function useCameraEffects({ preferences, track, preview = false }) {
   const [supported] = useState(cameraEffectsSupported);
   const [status, setStatus] = useState('');
   const [failed, setFailed] = useState(false);
-  const { selection, customImage, update } = preferences ?? {};
-  const { background, makeup, sticker } = selection ?? defaultEffects;
-  const config = useMemo(() => ({
-    background,
-    customImage,
-    makeup: faceAllowed ? makeup / 100 : 0,
-    sticker: faceAllowed ? sticker : '',
-  }), [background, customImage, faceAllowed, makeup, sticker]);
-  const active = Boolean(preferences && supported && !failed && (config.background !== 'none' || config.makeup || config.sticker));
+  const { selection, customImage } = preferences ?? {};
+  const background = selection?.background ?? defaultEffects.background;
+  const config = useMemo(() => ({ background, customImage }), [background, customImage]);
+  const active = Boolean(preferences && supported && !failed && background !== 'none');
   const latest = useRef(config);
   const processor = useRef(null);
   const trackWork = useRef(new WeakMap());
@@ -62,26 +57,23 @@ export function useCameraEffects({ preferences, track, preview = false, faceAllo
     setStatus(message);
     if (unavailable) setFailed(true);
   }, []);
-  const previewProcessor = useMemo(() => preview && supported
-    ? new EffectsProcessor(latest.current, report) : undefined, [preview, report, supported]);
+  const previewProcessor = useMemo(() => preview && active
+    ? new EffectsProcessor(latest.current, report) : undefined, [active, preview, report]);
 
   useLayoutEffect(() => {
     latest.current = config;
     previewProcessor?.update(config);
-    processor.current?.update(config);
+    processor.current?.effect.update(config);
   }, [config, previewProcessor]);
 
-  useEffect(() => {
-    if (faceDenied && (makeup || sticker)) update({ makeup: 0, sticker: '' });
-  }, [faceDenied, makeup, sticker, update]);
+  useEffect(() => () => processor.current?.stop(), [failed, track]);
 
   useEffect(() => {
-    if (!track || !active) return;
+    if (!track || !active || processor.current) return;
     let mounted = true;
     const effect = new EffectsProcessor(latest.current, (...args) => {
       if (mounted) report(...args);
     });
-    processor.current = effect;
     const queue = (operation) => {
       const previous = trackWork.current.get(track) ?? Promise.resolve();
       trackWork.current.set(track, previous.then(operation).catch(() => {
@@ -89,10 +81,7 @@ export function useCameraEffects({ preferences, track, preview = false, faceAllo
         if (mounted) report(effectsLoadError, true);
       }));
     };
-    queue(() => {
-      if (mounted) return track.setProcessor(effect);
-    });
-    return () => {
+    const stop = () => {
       mounted = false;
       processor.current = null;
       queue(() => {
@@ -100,11 +89,15 @@ export function useCameraEffects({ preferences, track, preview = false, faceAllo
         effect.destroy();
       });
     };
+    processor.current = { effect, stop };
+    queue(() => {
+      if (mounted) return track.setProcessor(effect);
+    });
   }, [active, report, track]);
 
   return {
     supported: supported && !failed,
     status: status || (!supported ? 'Trình duyệt hoặc thiết bị này không hỗ trợ hiệu ứng camera.' : ''),
-    previewProcessor: failed ? undefined : previewProcessor,
+    previewProcessor,
   };
 }

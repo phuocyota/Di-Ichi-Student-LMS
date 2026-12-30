@@ -1,6 +1,6 @@
 import { getAccessToken } from '../auth/authStorage.js';
 
-export const defaultEffects = { background: 'none', makeup: 0, sticker: '' };
+export const defaultEffects = { background: 'none' };
 const preferenceKey = (userId) => `classroom-camera-effects:${userId}`;
 
 export function getEffectsUserId() {
@@ -15,7 +15,9 @@ export function getEffectsUserId() {
 
 export function loadEffects(userId) {
   try {
-    return userId ? { ...defaultEffects, ...JSON.parse(localStorage.getItem(preferenceKey(userId))) } : defaultEffects;
+    if (!userId) return defaultEffects;
+    const saved = JSON.parse(localStorage.getItem(preferenceKey(userId)));
+    return { background: saved?.background ?? defaultEffects.background };
   } catch {
     return defaultEffects;
   }

@@ -61,14 +61,14 @@ it('provides LiveKit layout context when a student opens the classroom settings'
 });
 
 
-it('requires socket join flags to render tools and breakout and hides the face panel on policy change', () => {
+it('requires socket join flags to render tools and breakout', () => {
   const room = new Room();
   const joinData = {
     scheduleId: 'schedule-1', identity: 'user-student', hostIdentity: 'user-host',
     role: 'student', features: { tools: true, breakout: true },
     permissions: { canUseMic: true, canUseCamera: true, canShareScreen: true },
   };
-  const preferences = { selection: { background: 'hills', makeup: 0, sticker: '' }, update: vi.fn() };
+  const preferences = { selection: { background: 'hills' }, update: vi.fn() };
   const activity = { kind: 'dice', values: [1, 4], rollId: 'r1' };
   const breakout = {
     endsAt: null, rooms: [{ id: 'a', name: 'Nhóm A', userIds: ['student'] }], teacherRoomId: null, helpRequests: [],
@@ -86,15 +86,13 @@ it('requires socket join flags to render tools and breakout and hides the face p
   expect(screen.queryByText('Kết quả xúc xắc')).not.toBeInTheDocument();
   expect(screen.queryByText('Nhóm A')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Hiệu ứng' }));
-  expect(screen.getByLabelText('Nhãn dán')).toBeInTheDocument();
 
   mock.engagement = {
     received: true, features: { tools: true, breakout: true },
-    state: { activity, breakout, settings: { studentEffectsAllowed: false } },
+    state: { activity, breakout },
   };
   rerender(experience());
   expect(screen.getByText('Kết quả xúc xắc')).toBeInTheDocument();
   expect(screen.getByText('Nhóm A')).toBeInTheDocument();
-  expect(screen.queryByLabelText('Nhãn dán')).not.toBeInTheDocument();
   expect(screen.getByLabelText('Hình nền')).toHaveValue('hills');
 });

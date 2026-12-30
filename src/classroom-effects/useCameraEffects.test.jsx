@@ -1,5 +1,6 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { loadEffects } from './effectsPreferences.js';
 import { useCameraEffects } from './useCameraEffects.js';
 
 vi.mock('./capability.js', () => ({ cameraEffectsSupported: () => true, effectsEnabled: true }));
@@ -17,33 +18,60 @@ vi.mock('./effectsProcessor.js', () => ({
 
 afterEach(cleanup);
 
-it('removes makeup and stickers from the active processor immediately while preserving background', async () => {
+it.each([
+  [{ makeup: 70, sticker: 'stars', background: 'hills' }, 'hills'],
+  [{ makeup: 70, sticker: 'stars' }, 'none'],
+])('loads only the background from legacy preferences %j', async (saved, background) => {
+  const key = 'classroom-camera-effects:student';
+  localStorage.setItem(key, JSON.stringify(saved));
+  try {
+    const selection = loadEffects('student');
+    expect(selection).toEqual({ background });
+    const track = { setProcessor: vi.fn(), getProcessor: vi.fn() };
+    const { result } = renderHook(() => useCameraEffects({ preferences: { selection }, track, preview: true }));
+    await act(async () => {});
+    if (background === 'none') {
+      expect(track.setProcessor).not.toHaveBeenCalled();
+      expect(result.current.previewProcessor).toBeUndefined();
+    } else {
+      expect(track.setProcessor.mock.calls[0][0].selection.background).toBe(background);
+      expect(result.current.previewProcessor.selection.background).toBe(background);
+    }
+  } finally {
+    localStorage.removeItem(key);
+  }
+});
+
+it('attaches lazily and keeps the same processor through none until the track changes', async () => {
   let processor;
   const track = {
     setProcessor: vi.fn(async (next) => { processor = next; }),
     getProcessor: () => processor,
     stopProcessor: vi.fn(async () => { processor = null; }),
   };
-  const update = vi.fn();
-  const { rerender, unmount } = renderHook(
-    ({ denied }) => useCameraEffects({
-      preferences: { selection: { background: 'hills', sticker: 'stars', makeup: 70 }, update },
+  const nextTrack = { ...track, setProcessor: vi.fn() };
+  const { rerender } = renderHook(
+    ({ background, track }) => useCameraEffects({
+      preferences: { selection: { background } },
       track,
-      faceAllowed: !denied,
-      faceDenied: denied,
     }),
-    { initialProps: { denied: false } },
+    { initialProps: { background: 'none', track } },
   );
-  await act(async () => {});
-  expect(processor.selection).toMatchObject({ background: 'hills', sticker: 'stars', makeup: .7 });
-  rerender({ denied: true });
-  expect(processor.update).toHaveBeenLastCalledWith(expect.objectContaining({ background: 'hills', sticker: '', makeup: 0 }));
-  expect(update).toHaveBeenCalledWith({ sticker: '', makeup: 0 });
+  expect(track.setProcessor).not.toHaveBeenCalled();
+  await act(async () => rerender({ background: 'garden', track }));
+  const attached = processor;
+
+  await act(async () => rerender({ background: 'none', track }));
+  expect(attached.update).toHaveBeenLastCalledWith(expect.objectContaining({ background: 'none' }));
+  await act(async () => rerender({ background: 'hills', track }));
+  expect(attached.update).toHaveBeenLastCalledWith(expect.objectContaining({ background: 'hills' }));
+  expect(processor).toBe(attached);
   expect(track.setProcessor).toHaveBeenCalledOnce();
   expect(track.stopProcessor).not.toHaveBeenCalled();
-  unmount();
-  await act(async () => {});
+
+  await act(async () => rerender({ background: 'none', track: nextTrack }));
   expect(track.stopProcessor).toHaveBeenCalledOnce();
+  expect(nextTrack.setProcessor).not.toHaveBeenCalled();
 });
 
 it('uses the raw track after an asynchronous processor failure', async () => {
@@ -54,7 +82,7 @@ it('uses the raw track after an asynchronous processor failure', async () => {
     stopProcessor: vi.fn(async () => { processor = null; }),
   };
   const { result } = renderHook(() => useCameraEffects({
-    preferences: { selection: { background: 'blur-light', makeup: 0, sticker: '' } },
+    preferences: { selection: { background: 'blur-light' } },
     track,
   }));
   await act(async () => {});

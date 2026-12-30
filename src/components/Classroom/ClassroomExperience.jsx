@@ -69,11 +69,9 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError, effect
   const helpSent = group && breakout.helpRequests.some(({ roomId, userId }) =>
     roomId === group.id && `user-${userId}` === joinData.identity,
   );
-  const faceDenied = state?.settings?.studentEffectsAllowed === false;
-  const faceAllowed = Boolean(received && !synchronizing && !faceDenied);
   const [showEffects, setShowEffects] = useState(false);
   const camera = room.localParticipant.getTrackPublication?.(Track.Source.Camera);
-  const effects = useCameraEffects({ preferences: effectsPreferences, track: camera?.videoTrack, faceAllowed, faceDenied });
+  const effects = useCameraEffects({ preferences: effectsPreferences, track: camera?.videoTrack });
 
   useEffect(() => {
     if (!permissions.canUseMic)
@@ -199,7 +197,7 @@ function ClassroomExperience({ joinData, onLeave, onEnded, onDeviceError, effect
         </div>
         <footer className="live-controls" aria-label="Điều khiển lớp học">
           {showEffects && permissions.canUseCamera && <div id="live-camera-effects" className="live-inroom-effects">
-            <EffectsPanel preferences={effectsPreferences} effects={effects} faceAllowed={faceAllowed} />
+            <EffectsPanel preferences={effectsPreferences} effects={effects} />
           </div>}
           <div className="live-toolbar-actions">
             <div className="live-media-controls">

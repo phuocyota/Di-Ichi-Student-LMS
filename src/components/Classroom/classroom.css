@@ -396,7 +396,6 @@
   padding: .4rem;
 }
 
-.live-effects-panel input[type="range"] { accent-color: var(--color-brand); }
 .live-effects-panel p { margin-top: .5rem; }
 
 .live-spotlight--share { position: relative; }
