@@ -717,3 +717,86 @@ it("distinguishes overdue, pending, submitted and returned homework", async () =
   expect(screen.getByText("Đã nộp")).toBeVisible();
   expect(screen.getByText("Đã chấm")).toBeVisible();
 });
+
+it.each(["quiz", "exam"])(
+  "reviews submitted %s attempts in time order without requests",
+  async (kind) => {
+    const data = empty();
+    const questions = [
+      { prompt: "First?", options: ["Blue", "Green"] },
+      { prompt: "Second?", options: ["Cat", "Dog"] },
+    ];
+    const attempt = (id, answers, submittedAt) => ({
+      id,
+      kind: "attempt",
+      parentId: "q",
+      content: { answers, submittedAt, total: 2, score: 50 },
+    });
+    data.records = [
+      { id: "q", kind, content: { title: "Test", questions } },
+      attempt("new", [0, 1], "2026-10-02T10:00:00Z"),
+      attempt("draft", [0, 0], null),
+      attempt("old", [1, -1], "2026-10-01T10:00:00Z"),
+    ];
+    fetch.mockResolvedValue(ok(data));
+    mount("quiz");
+    const buttons = await screen.findAllByRole("button", {
+      name: "Xem bài làm",
+    });
+    expect(buttons).toHaveLength(2);
+    fetch.mockClear();
+    const [first, second] = buttons;
+    expect(first.parentElement).toHaveTextContent("Lần làm 1");
+    expect(second.parentElement).toHaveTextContent("Lần làm 2");
+    expect(first).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(first);
+    expect(first).toHaveAttribute("aria-expanded", "true");
+    expect(first.parentElement).toHaveTextContent(
+      "1. First?A. BlueB. Green · Em chọn",
+    );
+    expect(first.parentElement).toHaveTextContent(
+      "2. Second?A. CatB. DogChưa trả lời",
+    );
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.queryByText(/đáp án đúng/i)).toBeNull();
+    fireEvent.click(screen.getByText("Ẩn bài làm"));
+    expect(screen.queryByText("Chưa trả lời")).toBeNull();
+    fireEvent.click(second);
+    expect(second.parentElement).toHaveTextContent("Blue · Em chọn");
+    expect(second.parentElement).toHaveTextContent("Dog · Em chọn");
+    expect(fetch).not.toHaveBeenCalled();
+  },
+);
+
+it.each([
+  [2, 0],
+  [1, 2],
+])("flags edited quiz with total %i and choice %i", async (total, choice) => {
+  const data = empty();
+  data.records = [
+    {
+      id: "q",
+      kind: "quiz",
+      content: {
+        title: "Test",
+        questions: [{ prompt: "New?", options: ["A", "B"] }],
+      },
+    },
+    {
+      id: "a",
+      kind: "attempt",
+      parentId: "q",
+      content: {
+        submittedAt: "2026-10-01",
+        total,
+        answers: [choice],
+        score: 0,
+      },
+    },
+  ];
+  fetch.mockResolvedValue(ok(data));
+  mount("quiz");
+  fireEvent.click(await screen.findByText("Xem bài làm"));
+  expect(screen.getByText(/chỉnh sửa sau khi em nộp bài/)).toBeInTheDocument();
+  expect(screen.queryByText("Em chọn")).toBeNull();
+});

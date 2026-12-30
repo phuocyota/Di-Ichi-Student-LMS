@@ -1095,6 +1095,18 @@ function Records({ kind, classId, rows, teacher }) {
       : [];
   const canCreate = teacher || kind === "discussion";
   const quiz = ["quiz", "exam"].includes(kind);
+  function submittedAttempts(quizId) {
+    const attempts = data.records.filter(
+      (a) =>
+        a.kind === "attempt" && a.parentId === quizId && a.content.submittedAt,
+    );
+    if (!teacher)
+      attempts.sort(
+        (a, b) =>
+          Date.parse(a.content.submittedAt) - Date.parse(b.content.submittedAt),
+      );
+    return attempts;
+  }
   function edit(r = null) {
     setEditing(r || {});
     setFile(null);
@@ -1445,21 +1457,21 @@ function Records({ kind, classId, rows, teacher }) {
                     Bắt đầu / tiếp tục
                   </button>
                 )}
-                {data.records
-                  .filter(
-                    (a) =>
-                      a.kind === "attempt" &&
-                      a.parentId === r.id &&
-                      a.content.submittedAt,
-                  )
-                  .map((a) => (
+                {submittedAttempts(r.id).map((a, i) =>
+                  teacher ? (
                     <p key={a.id}>
-                      {teacher
-                        ? data.students.find((s) => s.id === a.ownerId)?.name
-                        : "Kết quả"}
-                      : {a.content.score}/100 · {date(a.content.submittedAt)}
+                      {data.students.find((s) => s.id === a.ownerId)?.name}:{" "}
+                      {a.content.score}/100 · {date(a.content.submittedAt)}
                     </p>
-                  ))}
+                  ) : (
+                    <AttemptReview
+                      key={a.id}
+                      number={i + 1}
+                      attempt={a.content}
+                      questions={r.content.questions}
+                    />
+                  ),
+                )}
               </>
             )}
             {canCreate && (teacher || r.createdBy === data.profile.userId) && (
@@ -1493,6 +1505,55 @@ function Records({ kind, classId, rows, teacher }) {
         {!rows.length && !documents.length && <Empty />}
       </div>
     </>
+  );
+}
+function AttemptReview({ number, attempt, questions }) {
+  const [open, setOpen] = useState(false);
+  const { answers = [], total, score, submittedAt } = attempt;
+  const edited =
+    open &&
+    (!Array.isArray(questions) ||
+      questions.length !== total ||
+      !Array.isArray(answers) ||
+      answers.some(
+        (choice, i) => choice !== -1 && questions[i]?.options?.[choice] == null,
+      ));
+  return (
+    <div>
+      <p>
+        Lần làm {number} · Kết quả: {score}/100 · {date(submittedAt)}
+      </p>
+      <button aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "Ẩn bài làm" : "Xem bài làm"}
+      </button>
+      {open &&
+        (edited ? (
+          <p>
+            Đề đã được chỉnh sửa sau khi em nộp bài nên không thể đối chiếu câu
+            trả lời.
+          </p>
+        ) : (
+          questions.map((q, i) => (
+            <div key={i} className="mt-3">
+              <strong>
+                {i + 1}. {q.prompt}
+              </strong>
+              {q.options.map((option, j) => (
+                <p key={j}>
+                  {String.fromCharCode(65 + j)}. {option}
+                  {answers[i] === j && (
+                    <>
+                      {" "}
+                      · <strong>Em chọn</strong>
+                    </>
+                  )}
+                </p>
+              ))}
+              {(answers[i] ?? -1) === -1 && <p>Chưa trả lời</p>}
+            </div>
+          ))
+        ))}
+    </div>
   );
 }
 function QuizTaking({ quiz, initial, onClose }) {

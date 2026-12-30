@@ -182,3 +182,106 @@ it("distinguishes unviewed homework from a partially answered provisional grade"
   expect(screen.getByText("1/2 câu đã làm")).toBeInTheDocument();
   expect(screen.getByText(/50\/100.*Tạm tính/)).toBeInTheDocument();
 });
+
+it("reviews latest answers for all graded activities without opening or saving", async () => {
+  portalRequest.mockResolvedValue({
+    title: "Homework",
+    blocks: [
+      { id: "intro", type: "text", body: "Intro" },
+      {
+        id: "q",
+        type: "quiz",
+        title: "Quiz",
+        body: "Choose",
+        options: ["Red", "Blue"],
+        answer: 0,
+      },
+      {
+        id: "m",
+        type: "matching",
+        title: "Match",
+        pairs: [
+          { left: "one", right: "uno" },
+          { left: "two", right: "dos" },
+        ],
+      },
+      { id: "o", type: "ordering", title: "Order", sequence: ["Start", "End"] },
+      {
+        id: "g",
+        type: "group-sort",
+        title: "Group",
+        pairs: [
+          { left: "dog", right: " Animals " },
+          { left: "cat", right: "Animals" },
+          { left: "apple", right: "Fruit" },
+        ],
+      },
+      {
+        id: "skip",
+        type: "ordering",
+        title: "Skipped",
+        sequence: ["Hidden", "Key"],
+      },
+    ],
+    progress: {
+      ...initial,
+      answered: 4,
+      total: 5,
+      answers: [
+        { blockId: "q", values: [0] },
+        { blockId: "q", values: [1] },
+        { blockId: "m", values: [1, 0] },
+        { blockId: "o", values: [1, 0] },
+        { blockId: "g", values: [1, 0, 0] },
+      ],
+    },
+  });
+  mount();
+  const toggle = await screen.findByRole("button", { name: "Xem bài đã làm" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByText("Choose")).toBeNull();
+  portalRequest.mockClear();
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  for (const text of [
+    "Choose",
+    "Em chọn: Blue",
+    "one → dos",
+    "two → uno",
+    "1. End",
+    "2. Start",
+    "dog → Fruit",
+    "cat → Animals",
+    "apple → Animals",
+    "Chưa trả lời",
+  ])
+    expect(screen.getByText(text)).toBeInTheDocument();
+  expect(screen.queryByText(/Intro|Hidden|Red/)).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(screen.getByText("Ẩn bài đã làm"));
+  expect(screen.queryByText("Choose")).toBeNull();
+  expect(portalRequest).not.toHaveBeenCalled();
+});
+
+it("keeps the lesson link after completion and deadline", () => {
+  render(
+    <MemoryRouter>
+      <LessonHomeworkCard
+        homework={{
+          id: "done",
+          deadline: "2020-01-01",
+          lessonProgress: {
+            firstViewedAt: "2019-12-31",
+            answered: 2,
+            total: 2,
+            score: 100,
+          },
+        }}
+      />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole("link")).toHaveAttribute(
+    "href",
+    "/homework/done/lesson",
+  );
+});

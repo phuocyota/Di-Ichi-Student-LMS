@@ -141,6 +141,9 @@ function HomeworkAttempt({ homeworkId }) {
                 ? "Tiếp tục làm bài"
                 : "Bắt đầu làm bài"}
           </button>
+          {plan.progress.answers?.length > 0 && (
+            <LessonReview blocks={plan.blocks} answers={plan.progress.answers} />
+          )}
         </>
       )}
       {!plan && !loading && (
@@ -159,4 +162,54 @@ function HomeworkAttempt({ homeworkId }) {
       )}
     </section>
   );
+}
+
+function LessonReview({ blocks, answers }) {
+  const [open, setOpen] = useState(false);
+  const latest = new Map(answers.map((a) => [a.blockId, a.values]));
+  return (
+    <div>
+      <button aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "Ẩn bài đã làm" : "Xem bài đã làm"}
+      </button>
+      {open &&
+        blocks
+          .filter((b) =>
+            ["quiz", "matching", "ordering", "group-sort"].includes(b.type),
+          )
+          .map((block, i) => (
+            <div className="portal-card" key={block.id}>
+              <strong>
+                {i + 1}. {block.title}
+              </strong>
+              <p className="whitespace-pre-wrap">{block.body}</p>
+              <LessonAnswer block={block} values={latest.get(block.id)} />
+            </div>
+          ))}
+    </div>
+  );
+}
+
+function LessonAnswer({ block, values }) {
+  if (!values?.length) return <p>Chưa trả lời</p>;
+  if (block.type === "quiz") {
+    const choice = block.options[values[0]];
+    return <p>{choice == null ? "Chưa trả lời" : `Em chọn: ${choice}`}</p>;
+  }
+  if (block.type === "ordering")
+    return block.sequence.map((_, i) => (
+      <p key={i}>
+        {i + 1}. {block.sequence[values[i]] ?? "Chưa trả lời"}
+      </p>
+    ));
+  const right = block.pairs.map((pair) => pair.right);
+  const options =
+    block.type === "group-sort"
+      ? [...new Set(right.map((label) => label.trim()))]
+      : right;
+  return block.pairs.map((pair, i) => (
+    <p key={i}>
+      {pair.left} → {options[values[i]] ?? "Chưa trả lời"}
+    </p>
+  ));
 }

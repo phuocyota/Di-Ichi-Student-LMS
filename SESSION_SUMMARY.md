@@ -87,3 +87,11 @@
 - Thêm `src/classroom-tools/`, cập nhật `useClassroomSocket.js` và `socketSubscription.js`. Hiển thị timer/dice/wheel theo state server, lọc media theo nhóm, nhận broadcast và gửi help. Tools và breakout dùng flags trong join ack.
 - `npm test` PASS 32 file/153 test. `npm run build` PASS 2.336 module trong 705 ms, có cảnh báo main chunk >500 kB. Đã so khớp 6/6 payload asset qua dev HTTP, kiểm tra bản copy trong production build và khôi phục tracked `dist/`.
 - Báo cáo, nguồn/license và manual test steps tại `.ai/features/online-classroom-engagement/IMPLEMENTATION_REPORT.md`. Tiếp theo là independent review và nghiệm thu hai trình duyệt, camera thật, FPS và backend/LiveKit. Chrome headless dừng trước khi chạy fixture và browser host không khả dụng trong phiên này.
+
+## 2026-12-18 — classroom-presentation-annotation / Claude / phân tích + thiết kế nháp
+- Viết REQUIREMENTS, ANALYSIS, DESIGN (nháp), STATE tại `/Users/se140866/code/work/di-ichi-workspace/.ai/features/classroom-presentation-annotation/`.
+- Nội dung: chú thích (vẽ/tẩy) trên slide đang trình chiếu + chế độ trình chiếu tập trung; đợt 2: chú thích screen share, cửa sổ nổi PiP, trình chiếu PDF.
+- Trạng thái: chờ chốt Q1–Q6. Chưa sửa code ứng dụng.
+- 2026-12-18 cập nhật: chốt Q1–Q5 (chia sẻ màn hình PowerPoint, chỉ giáo viên tẩy, nét trực tiếp); thiết kế v2 theo screen share; còn Q6/Q7.
+- 2026-12-18 cập nhật: user muốn server đọc PPTX → DESIGN v3 trình chiếu PPTX trong app (LibreOffice → ảnh slide), chú thích theo slide; chờ chốt đánh đổi + hạ tầng.
+- 2026-12-18 chốt: hoãn PPTX server; làm viết/xoá trên màn hình chia sẻ + cửa sổ Camera học sinh (Document PiP). DESIGN v4, TASKS, HANDOFF xong; awaiting_approval.
